@@ -60,6 +60,11 @@ export interface PlatformInstituicao {
   trial_usa_padrao: boolean
   assinatura_inicia_em: string | null
   assinatura_status: AssinaturaStatus
+  gateway_subaccount_uuid?: string | null
+  gateway_subaccount_status?: string
+  gateway_subaccount_last_error?: string | null
+  subconta_ativa?: boolean
+  meios_cobranca_online?: string[]
   em_trial: boolean
   trial_expirado: boolean
   acesso_bloqueado: boolean
@@ -75,6 +80,38 @@ export interface PlanoFormData {
   preco_mensal: number
   limite_alunos: number | null
   modulos: string[]
+  ativo: boolean
+}
+
+export type CupomTipo = 'percentual' | 'valor'
+
+export type CupomSituacao = 'inativo' | 'agendado' | 'expirado' | 'esgotado' | 'vigente'
+
+export interface CupomAssinatura {
+  id: number
+  codigo: string
+  tipo: CupomTipo
+  valor: number
+  inicia_em: string
+  expira_em: string
+  max_usos: number | null
+  duracao_meses: number | null
+  ativo: boolean
+  usos_count: number
+  situacao: CupomSituacao
+  created_at?: string
+  updated_at?: string
+  deleted_at?: string | null
+}
+
+export interface CupomFormData {
+  codigo: string
+  tipo: CupomTipo
+  valor: number
+  inicia_em: string
+  expira_em: string
+  max_usos: number | null
+  duracao_meses: number | null
   ativo: boolean
 }
 
@@ -169,4 +206,56 @@ export interface PlatformInstituicaoUsuario {
   role: string | null
   membership_status: string | null
   is_super_admin: boolean
+}
+
+export type PlatformPermissaoChave = 'visualizar' | 'criar' | 'editar' | 'excluir'
+
+/** Mapa tela => permissões marcadas. */
+export type PlatformPermissoesMatriz = Record<string, PlatformPermissaoChave[]>
+
+export interface PlatformTelaCatalogo {
+  chave: string
+  label: string
+}
+
+export interface PlatformTelasResponse {
+  telas: PlatformTelaCatalogo[]
+  permissoes: PlatformPermissaoChave[]
+}
+
+export interface PlatformPerfil {
+  id: number
+  nome: string
+  descricao: string | null
+  permissoes: PlatformPermissoesMatriz
+  usuarios_count: number
+  created_at?: string
+  updated_at?: string
+}
+
+export interface PlatformPerfilFormData {
+  nome: string
+  descricao: string
+  permissoes: PlatformPermissoesMatriz
+}
+
+export interface PlatformUsuario {
+  id: number
+  nome: string
+  email: string
+  id_platform_perfil: number | null
+  perfil: { id: number; nome: string } | null
+  acesso_total: boolean
+  platform_ativo: boolean
+  deve_trocar_senha: boolean
+  created_at?: string
+  updated_at?: string
+}
+
+export interface PlatformUsuarioFormData {
+  nome: string
+  email: string
+  senha: string
+  id_platform_perfil: number | null
+  platform_ativo: boolean
 }

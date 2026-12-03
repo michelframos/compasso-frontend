@@ -23,6 +23,9 @@ const trocarSenhaSchema = z.object({
 
 type TrocarSenhaValues = z.infer<typeof trocarSenhaSchema>
 
+const loginPathDe = (user: { role?: string; is_super_admin?: boolean } | null) =>
+  user?.is_super_admin ? '/platform/login' : getLoginPath(user?.role)
+
 export const useTrocarSenha = () => {
   const navigate = useNavigate()
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
@@ -38,9 +41,9 @@ export const useTrocarSenha = () => {
 
   useEffect(() => {
     if (!isAuthenticated) {
-      navigate(getLoginPath(user?.role), { replace: true })
+      navigate(loginPathDe(user), { replace: true })
     }
-  }, [isAuthenticated, navigate, user?.role])
+  }, [isAuthenticated, navigate, user])
 
   const onSubmit = async (values: TrocarSenhaValues) => {
     setIsLoading(true)
@@ -49,7 +52,7 @@ export const useTrocarSenha = () => {
       const response = await alterarSenha(values)
       updateUser({ deve_trocar_senha: false })
       toast.success(response.message || 'Senha alterada com sucesso!')
-      navigate(getHomePath(user?.role), { replace: true })
+      navigate(user?.is_super_admin ? '/platform' : getHomePath(user?.role), { replace: true })
     } catch (err) {
       toast.error(getErrorMessage(err, 'Não foi possível alterar a senha.'))
     } finally {
@@ -58,7 +61,7 @@ export const useTrocarSenha = () => {
   }
 
   const handleSair = async () => {
-    const loginPath = getLoginPath(user?.role)
+    const loginPath = loginPathDe(user)
     try {
       await logout()
     } catch {

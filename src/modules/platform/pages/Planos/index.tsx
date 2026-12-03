@@ -9,6 +9,7 @@ import { ConfirmDeleteDialog } from '@/shared/components/ConfirmDeleteDialog'
 import { PaginationCustom } from '@/shared/components/ui/pagination-custom'
 import { toast } from 'sonner'
 import { getErrorMessage } from '@/shared/lib/utils'
+import { usePlatformPermissao } from '@/shared/lib/platformPermissoes'
 import { usePlanos } from './hooks/usePlanos'
 import type { PlanoAssinatura } from '../../../types'
 
@@ -29,6 +30,7 @@ export function PlatformPlanosPage() {
     handlePageChange,
     removePlano,
   } = usePlanos()
+  const { podeCriar, podeEditar, podeExcluir } = usePlatformPermissao('planos')
   const [deletingId, setDeletingId] = useState<number | null>(null)
 
   const handleDeleteConfirm = async () => {
@@ -72,13 +74,15 @@ export function PlatformPlanosPage() {
             <option value="true">Ativos</option>
             <option value="false">Inativos</option>
           </select>
-          <Button
-            onClick={() => navigate('/platform/planos/novo')}
-            className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full h-9 px-5 gap-2"
-          >
-            <Plus className="w-4 h-4" />
-            Novo Plano
-          </Button>
+          {podeCriar && (
+            <Button
+              onClick={() => navigate('/platform/planos/novo')}
+              className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full h-9 px-5 gap-2"
+            >
+              <Plus className="w-4 h-4" />
+              Novo Plano
+            </Button>
+          )}
         </div>
       </div>
 
@@ -128,12 +132,16 @@ export function PlatformPlanosPage() {
                       </td>
                       <td className="px-6 py-4 text-right">
                         <div className="flex justify-end gap-1">
-                          <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" onClick={() => navigate(`/platform/planos/${plano.id}/editar`)}>
-                            <Edit className="w-4 h-4" />
-                          </Button>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full text-rose-500" onClick={() => setDeletingId(plano.id)}>
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
+                          {podeEditar && (
+                            <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" onClick={() => navigate(`/platform/planos/${plano.id}/editar`)}>
+                              <Edit className="w-4 h-4" />
+                            </Button>
+                          )}
+                          {podeExcluir && (
+                            <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full text-rose-500" onClick={() => setDeletingId(plano.id)}>
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          )}
                         </div>
                       </td>
                     </tr>

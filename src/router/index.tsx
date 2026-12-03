@@ -2,6 +2,8 @@ import { createBrowserRouter } from 'react-router-dom'
 import { MainLayout } from '@/shared/layouts/MainLayout'
 import { RootLayout } from '@/shared/layouts/RootLayout'
 import { ProtectedRoute } from '@/shared/components/ProtectedRoute'
+import { RegularizarRoute } from '@/shared/components/RegularizarRoute'
+import { lazyRoute } from '@/shared/lib/lazyRoute'
 import { coreNotFoundRoute, corePublicRoutes, coreRoutes } from '@/modules/core'
 import { pessoasRoutes } from '@/modules/pessoas'
 import { academicoRoutes } from '@/modules/academico'
@@ -27,6 +29,14 @@ export const router = createBrowserRouter([
     children: [
       ...corePublicRoutes,
       ...bilheteriaPublicRoutes,
+      {
+        path: '/regularizar',
+        element: (
+          <RegularizarRoute>
+            {lazyRoute(() => import('@/modules/core/pages/Assinatura'), 'AssinaturaPage')}
+          </RegularizarRoute>
+        ),
+      },
       alunoAreaRoute,
       {
         path: '/',

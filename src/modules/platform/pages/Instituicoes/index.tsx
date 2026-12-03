@@ -9,6 +9,7 @@ import { ConfirmDeleteDialog } from '@/shared/components/ConfirmDeleteDialog'
 import { PaginationCustom } from '@/shared/components/ui/pagination-custom'
 import { toast } from 'sonner'
 import { getErrorMessage } from '@/shared/lib/utils'
+import { usePlatformPermissao } from '@/shared/lib/platformPermissoes'
 import { useInstituicoes } from './hooks/useInstituicoes'
 import type { PlatformInstituicao } from '../../../types'
 import { format } from 'date-fns'
@@ -48,6 +49,7 @@ export function PlatformInstituicoesPage() {
     handlePageChange,
     removeInstituicao,
   } = useInstituicoes()
+  const { podeCriar, podeEditar, podeExcluir } = usePlatformPermissao('instituicoes')
   const [deletingId, setDeletingId] = useState<number | null>(null)
 
   const handleDeleteConfirm = async () => {
@@ -113,13 +115,15 @@ export function PlatformInstituicoesPage() {
               <option value="expirado">Trial expirado</option>
             </select>
           </div>
-          <Button
-            onClick={() => navigate('/platform/instituicoes/novo')}
-            className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full h-9 px-5 gap-2 self-end"
-          >
-            <Plus className="w-4 h-4" />
-            Nova Escola
-          </Button>
+          {podeCriar && (
+            <Button
+              onClick={() => navigate('/platform/instituicoes/novo')}
+              className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full h-9 px-5 gap-2 self-end"
+            >
+              <Plus className="w-4 h-4" />
+              Nova Escola
+            </Button>
+          )}
         </div>
       </div>
 
@@ -181,12 +185,16 @@ export function PlatformInstituicoesPage() {
                             <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" onClick={() => navigate(`/platform/instituicoes/${item.id}`)} title="Ver detalhes">
                               <Eye className="w-4 h-4" />
                             </Button>
-                            <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" onClick={() => navigate(`/platform/instituicoes/${item.id}/editar`)}>
-                              <Edit className="w-4 h-4" />
-                            </Button>
-                            <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full text-rose-500" onClick={() => setDeletingId(item.id)}>
-                              <Trash2 className="w-4 h-4" />
-                            </Button>
+                            {podeEditar && (
+                              <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" onClick={() => navigate(`/platform/instituicoes/${item.id}/editar`)}>
+                                <Edit className="w-4 h-4" />
+                              </Button>
+                            )}
+                            {podeExcluir && (
+                              <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full text-rose-500" onClick={() => setDeletingId(item.id)}>
+                                <Trash2 className="w-4 h-4" />
+                              </Button>
+                            )}
                           </div>
                         </td>
                       </tr>

@@ -10,6 +10,8 @@ export interface AuthUser {
   role?: string;
   is_super_admin?: boolean;
   deve_trocar_senha?: boolean;
+  platform_permissoes?: '*' | Record<string, string[]> | null;
+  platform_perfil?: { id: number; nome: string } | null;
   foto_url?: string | null;
 }
 
@@ -36,11 +38,13 @@ interface AuthState {
   tenants: Instituicao[];
   impersonation: ImpersonationState | null;
   isAuthenticated: boolean;
+  modoRegularizacao: boolean;
   setAuth: (
     user: AuthUser,
     token: string,
     tenant?: Instituicao | null,
     tenants?: Instituicao[],
+    modoRegularizacao?: boolean,
   ) => void;
   setTenant: (tenant: Instituicao | null) => void;
   setTenants: (tenants: Instituicao[]) => void;
@@ -59,7 +63,8 @@ export const useAuthStore = create<AuthState>()(
       tenants: [],
       impersonation: null,
       isAuthenticated: false,
-      setAuth: (user, token, tenant = null, tenants = []) => {
+      modoRegularizacao: false,
+      setAuth: (user, token, tenant = null, tenants = [], modoRegularizacao = false) => {
         localStorage.setItem('auth_token', token);
         set({
           user,
@@ -68,6 +73,7 @@ export const useAuthStore = create<AuthState>()(
           tenants,
           impersonation: null,
           isAuthenticated: true,
+          modoRegularizacao,
         });
       },
       setTenant: (tenant) => set({ tenant }),
@@ -96,6 +102,7 @@ export const useAuthStore = create<AuthState>()(
             logId,
           },
           isAuthenticated: true,
+          modoRegularizacao: false,
         });
       },
       restorePlatformSession: (user, token) => {
@@ -107,6 +114,7 @@ export const useAuthStore = create<AuthState>()(
           tenants: [],
           impersonation: null,
           isAuthenticated: true,
+          modoRegularizacao: false,
         });
       },
       clearAuth: () => {
@@ -119,6 +127,7 @@ export const useAuthStore = create<AuthState>()(
           tenants: [],
           impersonation: null,
           isAuthenticated: false,
+          modoRegularizacao: false,
         });
       },
     }),
@@ -139,6 +148,7 @@ export const useAuthStore = create<AuthState>()(
         tenants: state.tenants,
         impersonation: state.impersonation,
         isAuthenticated: state.isAuthenticated,
+        modoRegularizacao: state.modoRegularizacao,
       }),
     },
   ),

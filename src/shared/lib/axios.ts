@@ -54,6 +54,14 @@ api.interceptors.response.use(
       useAuthStore.getState().updateUser({ deve_trocar_senha: true });
     }
 
+    if (
+      error.response?.status === 403 &&
+      error.response.data?.code === 'token_restrito' &&
+      !window.location.pathname.startsWith('/regularizar')
+    ) {
+      window.location.href = '/regularizar';
+    }
+
     return Promise.reject(error);
   },
 );

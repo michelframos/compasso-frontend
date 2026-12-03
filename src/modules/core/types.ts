@@ -51,6 +51,9 @@ export interface AuthUser {
   role?: string
   is_super_admin?: boolean
   deve_trocar_senha?: boolean
+  /** '*' = acesso total ao painel; senão tela => permissões do perfil. */
+  platform_permissoes?: '*' | Record<string, string[]> | null
+  platform_perfil?: { id: number; nome: string } | null
   [key: string]: unknown
 }
 
@@ -59,6 +62,7 @@ export interface AuthResponse {
   token: string
   tenant?: Instituicao | null
   tenants?: Instituicao[] | { data: Instituicao[] }
+  regularizacao?: boolean
 }
 
 export interface SwitchInstituicaoResponse {
@@ -107,6 +111,8 @@ export interface ConfiguracaoEmpresa {
   nome_fantasia: string
   razao_social: string | null
   cnpj: string | null
+  email_contato: string | null
+  whatsapp: string | null
   rua: string | null
   numero: string | null
   bairro: string | null
@@ -130,6 +136,8 @@ export interface ConfiguracaoEmpresaFormData {
   nome_fantasia: string
   razao_social: string | null
   cnpj: string | null
+  email_contato: string | null
+  whatsapp: string | null
   rua: string | null
   numero: string | null
   bairro: string | null

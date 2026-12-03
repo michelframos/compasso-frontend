@@ -4,10 +4,12 @@ import {
   Building2,
   ChevronLeft,
   Edit,
+  Loader2,
   LogIn,
   Mail,
   Search,
   User,
+  Wallet,
 } from 'lucide-react'
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
@@ -16,11 +18,12 @@ import { Input } from '@/shared/components/ui/input'
 import { Card, CardContent } from '@/shared/components/ui/card'
 import { Badge } from '@/shared/components/ui/badge'
 import { PaginationCustom } from '@/shared/components/ui/pagination-custom'
-import { getInstituicao } from '../../api/instituicoes'
+import { getInstituicao, provisionarSubcontaInstituicao } from '../../api/instituicoes'
 import { useImpersonation } from '../../hooks/useImpersonation'
 import { useInstituicaoUsuarios } from './hooks/useInstituicaoUsuarios'
 import type { PlatformInstituicao } from '../../types'
 import { getErrorMessage } from '@/shared/lib/utils'
+import { usePlatformPermissao } from '@/shared/lib/platformPermissoes'
 import { toast } from 'sonner'
 
 const STATUS_BADGE: Record<string, { label: string; className: string }> = {
@@ -58,7 +61,9 @@ export function InstituicaoDetailPage() {
   } = useInstituicaoUsuarios(instituicaoId)
 
   const { enterAsUser, isStarting, isImpersonating } = useImpersonation()
+  const { podeEditar } = usePlatformPermissao('instituicoes')
   const [enteringUserId, setEnteringUserId] = useState<number | null>(null)
+  const [isProvisioningSubconta, setIsProvisioningSubconta] = useState(false)
 
   useEffect(() => {
     if (!instituicaoId) return
@@ -86,6 +91,33 @@ export function InstituicaoDetailPage() {
       await enterAsUser(instituicaoId, userId)
     } finally {
       setEnteringUserId(null)
+    }
+  }
+
+  const handleProvisionarSubconta = async () => {
+    if (!instituicaoId) return
+    setIsProvisioningSubconta(true)
+    try {
+      const subconta = await provisionarSubcontaInstituicao(instituicaoId)
+      setInstituicao((prev) =>
+        prev
+          ? {
+              ...prev,
+              gateway_subaccount_status: subconta.status,
+              gateway_subaccount_last_error: subconta.last_error ?? null,
+              subconta_ativa: subconta.ativa,
+            }
+          : prev,
+      )
+      toast.success(
+        subconta.ativa
+          ? 'Subconta ativa.'
+          : `Subconta solicitada (status: ${subconta.status}).`,
+      )
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, 'Erro ao criar/retentar subconta'))
+    } finally {
+      setIsProvisioningSubconta(false)
     }
   }
 
@@ -127,12 +159,14 @@ export function InstituicaoDetailPage() {
             <p className="text-zinc-500 text-sm mt-1">{instituicao.slug}</p>
           </div>
         </div>
-        <Button asChild variant="outline" className="rounded-full self-start">
-          <Link to={`/platform/instituicoes/${instituicao.id}/editar`}>
-            <Edit className="w-4 h-4 mr-2" />
-            Editar escola
-          </Link>
-        </Button>
+        {podeEditar && (
+          <Button asChild variant="outline" className="rounded-full self-start">
+            <Link to={`/platform/instituicoes/${instituicao.id}/editar`}>
+              <Edit className="w-4 h-4 mr-2" />
+              Editar escola
+            </Link>
+          </Button>
+        )}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -161,6 +195,35 @@ export function InstituicaoDetailPage() {
           </CardContent>
         </Card>
       </div>
+
+      <Card>
+        <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <Wallet className="w-5 h-5 text-indigo-600 mt-0.5" />
+            <div>
+              <p className="text-xs font-bold text-zinc-400 uppercase">Subconta de recebimentos</p>
+              <p className="text-sm font-semibold text-zinc-900 mt-1 capitalize">
+                {instituicao.gateway_subaccount_status ?? 'none'}
+                {instituicao.subconta_ativa ? ' (ativa)' : ''}
+              </p>
+              {instituicao.gateway_subaccount_last_error && (
+                <p className="text-xs text-rose-600 mt-1">{instituicao.gateway_subaccount_last_error}</p>
+              )}
+            </div>
+          </div>
+          {podeEditar && (
+            <Button
+              variant="outline"
+              className="rounded-full"
+              disabled={isProvisioningSubconta}
+              onClick={() => void handleProvisionarSubconta()}
+            >
+              {isProvisioningSubconta ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
+              Criar/retentar subconta
+            </Button>
+          )}
+        </CardContent>
+      </Card>
 
       <Card className="border-none shadow-sm">
         <CardContent className="p-0">
@@ -235,21 +298,23 @@ export function InstituicaoDetailPage() {
                             )}
                           </td>
                           <td className="px-6 py-4 text-right">
-                            <Button
-                              size="sm"
-                              disabled={isBlocked || isEntering}
-                              onClick={() => {
-                                if (isBlocked) {
-                                  toast.error('Não é possível impersonar outro super-admin.')
-                                  return
-                                }
-                                handleEnterAs(usuario.id)
-                              }}
-                              className="rounded-full bg-indigo-600 hover:bg-indigo-700"
-                            >
-                              <LogIn className="w-3.5 h-3.5 mr-1.5" />
-                              {isEntering ? 'Entrando...' : 'Entrar como'}
-                            </Button>
+                            {podeEditar && (
+                              <Button
+                                size="sm"
+                                disabled={isBlocked || isEntering}
+                                onClick={() => {
+                                  if (isBlocked) {
+                                    toast.error('Não é possível impersonar outro super-admin.')
+                                    return
+                                  }
+                                  handleEnterAs(usuario.id)
+                                }}
+                                className="rounded-full bg-indigo-600 hover:bg-indigo-700"
+                              >
+                                <LogIn className="w-3.5 h-3.5 mr-1.5" />
+                                {isEntering ? 'Entrando...' : 'Entrar como'}
+                              </Button>
+                            )}
                           </td>
                         </tr>
                       )

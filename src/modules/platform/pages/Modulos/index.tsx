@@ -9,6 +9,7 @@ import { ConfirmDeleteDialog } from '@/shared/components/ConfirmDeleteDialog'
 import { PaginationCustom } from '@/shared/components/ui/pagination-custom'
 import { toast } from 'sonner'
 import { getErrorMessage } from '@/shared/lib/utils'
+import { usePlatformPermissao } from '@/shared/lib/platformPermissoes'
 import { useSiteModulos } from './hooks/useSiteModulos'
 import type { SiteModulo } from '../../types'
 
@@ -28,6 +29,7 @@ export function PlatformModulosPage() {
     aprovar,
     ocultar,
   } = useSiteModulos()
+  const { podeCriar, podeEditar, podeExcluir } = usePlatformPermissao('modulos')
   const [deletingId, setDeletingId] = useState<number | null>(null)
   const [busyId, setBusyId] = useState<number | null>(null)
 
@@ -98,13 +100,15 @@ export function PlatformModulosPage() {
             <option value="false">Pendentes</option>
             <option value="true">Aprovados</option>
           </select>
-          <Button
-            onClick={() => navigate('/platform/modulos/novo')}
-            className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full h-9 px-5 gap-2"
-          >
-            <Plus className="w-4 h-4" />
-            Novo módulo
-          </Button>
+          {podeCriar && (
+            <Button
+              onClick={() => navigate('/platform/modulos/novo')}
+              className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full h-9 px-5 gap-2"
+            >
+              <Plus className="w-4 h-4" />
+              Novo módulo
+            </Button>
+          )}
         </div>
       </div>
 
@@ -160,7 +164,7 @@ export function PlatformModulosPage() {
                       </td>
                       <td className="px-6 py-4 text-right">
                         <div className="flex justify-end gap-1">
-                          {item.aprovado ? (
+                          {podeEditar && (item.aprovado ? (
                             <Button
                               variant="ghost"
                               size="icon"
@@ -182,23 +186,27 @@ export function PlatformModulosPage() {
                             >
                               <Check className="w-4 h-4" />
                             </Button>
+                          ))}
+                          {podeEditar && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 rounded-full"
+                              onClick={() => navigate(`/platform/modulos/${item.id}/editar`)}
+                            >
+                              <Edit className="w-4 h-4" />
+                            </Button>
                           )}
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 rounded-full"
-                            onClick={() => navigate(`/platform/modulos/${item.id}/editar`)}
-                          >
-                            <Edit className="w-4 h-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 rounded-full text-rose-500"
-                            onClick={() => setDeletingId(item.id)}
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
+                          {podeExcluir && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 rounded-full text-rose-500"
+                              onClick={() => setDeletingId(item.id)}
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          )}
                         </div>
                       </td>
                     </tr>

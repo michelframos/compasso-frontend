@@ -81,6 +81,6 @@ export const coreRoutes: RouteObject[] = [
   {
     path: 'assinatura',
     element: lazyRoute(() => import('./pages/Assinatura'), 'AssinaturaPage'),
-    handle: { title: 'Assinatura' },
+    handle: { title: 'Minha Assinatura' },
   },
 ]

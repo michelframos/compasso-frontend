@@ -20,6 +20,7 @@ import {
   Music,
   Shield,
   CircleUserRound,
+  BadgeCheck,
   TrendingUp,
   Wallet,
   CalendarClock,
@@ -353,6 +354,9 @@ export const useMainLayout = () => {
     { icon: CircleUserRound, path: '/meu-perfil', label: 'Meu perfil' },
     ...(user?.role === 'admin' || user?.role === 'secretaria'
       ? [{ icon: Settings, path: '/configuracoes', label: 'Configurações' }]
+      : []),
+    ...(user?.role === 'admin'
+      ? [{ icon: BadgeCheck, path: '/assinatura', label: 'Minha Assinatura' }]
       : []),
   ]
 

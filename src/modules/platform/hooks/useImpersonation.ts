@@ -2,18 +2,14 @@ import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { impersonateInstituicaoUser, stopImpersonation } from '../api/platform'
-import { useAuthStore } from '@/shared/store/useAuthStore'
+import { useAuthStore, type AuthUser as StoreAuthUser } from '@/shared/store/useAuthStore'
 import { getErrorMessage } from '@/shared/lib/utils'
 import type { AuthUser, Instituicao } from '@/modules/core/types'
 
-const toAuthUser = (user: { id: number; nome: string; email: string; role?: string; is_super_admin?: boolean }): AuthUser => ({
-  id: user.id,
-  nome: user.nome,
+const toAuthUser = (user: AuthUser): StoreAuthUser => ({
+  ...user,
   name: user.nome,
-  email: user.email,
-  role: user.role,
-  is_super_admin: user.is_super_admin,
-})
+}) as StoreAuthUser
 
 export const useImpersonation = () => {
   const navigate = useNavigate()
