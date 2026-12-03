@@ -1,4 +1,5 @@
 import api from '@/shared/lib/axios'
+import type { AuthResponse } from '@/modules/core/types'
 
 export type MetodoPagamentoAssinatura = 'pix' | 'credit_card' | 'boleto'
 
@@ -13,10 +14,28 @@ export interface PlanoAssinatura {
   destaque: boolean
 }
 
+export interface CupomAssinaturaResumo {
+  codigo: string
+  tipo: 'percentual' | 'valor'
+  valor: number
+  duracao_meses: number | null
+}
+
+export interface CupomPreview {
+  codigo: string
+  tipo: 'percentual' | 'valor'
+  valor: number
+  preco_original: number
+  desconto: number
+  preco_final: number
+  duracao_meses: number | null
+}
+
 export interface SolicitacaoAssinatura {
   id: number
   status: 'pendente' | 'aprovada' | 'rejeitada' | string
   observacao?: string | null
+  cupom?: (CupomAssinaturaResumo & { desconto: number | null }) | null
   created_at?: string | null
   plano?: {
     id: number
@@ -34,8 +53,19 @@ export interface AssinaturaCobranca {
   method: MetodoPagamentoAssinatura
   cycle: string
   amount: number
+  valor_original?: number | null
+  valor_desconto?: number | null
+  desconto_ate?: string | null
+  cupom?: CupomAssinaturaResumo | null
   invoice_url?: string | null
   next_due_date?: string | null
+  cancela_em?: string | null
+  cancelamento_agendado?: boolean
+  ajuste?: {
+    valor: number | null
+    dias_credito: number | null
+    status: 'pending' | 'paid' | 'overdue' | 'canceled' | string | null
+  } | null
   customer_email?: string | null
   last_error?: string | null
   created_at?: string | null
@@ -92,9 +122,18 @@ export async function getSolicitacaoAtual() {
   return data.data ?? null
 }
 
+export async function validarCupomAssinatura(codigo: string, idPlano: number) {
+  const { data } = await api.post<{ data: CupomPreview }>('/assinatura/cupom/validar', {
+    codigo,
+    id_plano_assinatura: idPlano,
+  })
+  return data.data
+}
+
 export async function solicitarAssinatura(payload: {
   id_plano_assinatura: number
   observacao?: string
+  cupom?: string
 }) {
   const { data } = await api.post<{ data: SolicitacaoAssinatura }>('/assinatura/solicitar', payload)
   return data.data
@@ -105,9 +144,32 @@ export async function getAssinaturaAtual() {
   return data.data
 }
 
+export interface PagamentoAssinatura {
+  id?: string | null
+  tipo: 'mensalidade' | 'ajuste'
+  descricao?: string | null
+  status: 'paid' | 'pending' | 'overdue' | 'canceled' | 'refunded' | 'failed' | string
+  valor: number | null
+  vencimento?: string | null
+  pago_em?: string | null
+  method?: MetodoPagamentoAssinatura | null
+  invoice_url?: string | null
+}
+
+export async function listPagamentosAssinatura() {
+  const { data } = await api.get<{ data: PagamentoAssinatura[] }>('/assinatura/pagamentos')
+  return data.data ?? []
+}
+
+export async function upgradeRegularizacao() {
+  const { data } = await api.post<AuthResponse>('/assinatura/regularizar/upgrade')
+  return data
+}
+
 export async function checkoutAssinatura(payload: {
   id_plano_assinatura: number
   method: MetodoPagamentoAssinatura
+  cupom?: string
 }) {
   const { data } = await api.post<{ data: AssinaturaCobranca }>('/assinatura/checkout', payload)
   return data.data
@@ -122,6 +184,34 @@ export async function getCheckoutAssinatura(id: number, sync = false) {
 
 export async function cancelarAssinaturaOnline() {
   const { data } = await api.post<{ data: AssinaturaCobranca }>('/assinatura/cancelar')
+  return data.data
+}
+
+export interface SimulacaoMudancaPlano {
+  tipo: 'upgrade' | 'downgrade'
+  plano: { id: number; slug: string; nome: string; preco: number }
+  preco_atual: number
+  preco_novo: number
+  dias_ciclo: number
+  dias_restantes: number
+  ajuste: number
+  valor_cobrado: number
+  dias_credito: number
+  vencimento_ajuste: string | null
+  proxima_cobranca: string
+}
+
+export async function simularMudancaPlano(idPlano: number) {
+  const { data } = await api.post<{ data: SimulacaoMudancaPlano }>('/assinatura/mudar-plano/simular', {
+    id_plano_assinatura: idPlano,
+  })
+  return data.data
+}
+
+export async function mudarPlanoAssinatura(idPlano: number) {
+  const { data } = await api.post<{ data: AssinaturaCobranca }>('/assinatura/mudar-plano', {
+    id_plano_assinatura: idPlano,
+  })
   return data.data
 }
 

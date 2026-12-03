@@ -23,6 +23,8 @@ export const LoginForm: React.FC<LoginFormProps> = ({ mode = 'escola' }) => {
     isResending,
     needsActivation,
     escolasPendentes,
+    regularizacaoPendente,
+    regularizar,
     error,
   } = useLoginForm(mode);
   const { register, handleSubmit, setValue, watch, formState: { errors } } = form;
@@ -89,6 +91,17 @@ export const LoginForm: React.FC<LoginFormProps> = ({ mode = 'escola' }) => {
             <AuthAlert>
               <span>{error}</span>
             </AuthAlert>
+          )}
+
+          {regularizacaoPendente && (
+            <button
+              type="button"
+              onClick={regularizar}
+              disabled={isLoading}
+              className="w-full rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm font-bold text-indigo-700 transition hover:bg-indigo-100 disabled:opacity-60"
+            >
+              {isLoading ? 'Entrando...' : 'Continuar para regularizar a assinatura'}
+            </button>
           )}
 
           {!isPlatform && !isAluno && (

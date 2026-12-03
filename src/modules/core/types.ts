@@ -51,6 +51,9 @@ export interface AuthUser {
   role?: string
   is_super_admin?: boolean
   deve_trocar_senha?: boolean
+  /** '*' = acesso total ao painel; senão tela => permissões do perfil. */
+  platform_permissoes?: '*' | Record<string, string[]> | null
+  platform_perfil?: { id: number; nome: string } | null
   [key: string]: unknown
 }
 
@@ -59,6 +62,7 @@ export interface AuthResponse {
   token: string
   tenant?: Instituicao | null
   tenants?: Instituicao[] | { data: Instituicao[] }
+  regularizacao?: boolean
 }
 
 export interface SwitchInstituicaoResponse {

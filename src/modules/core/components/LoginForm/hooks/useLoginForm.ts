@@ -50,6 +50,7 @@ export const useLoginForm = (mode: LoginMode = 'escola') => {
     (mode === 'escola' || mode === 'bilheteria') && Boolean(locationState?.aguardandoAtivacao),
   )
   const [escolasPendentes, setEscolasPendentes] = useState<Instituicao[]>([])
+  const [regularizacaoPendente, setRegularizacaoPendente] = useState(false)
 
   const usaCnpj = mode === 'escola' || mode === 'bilheteria'
 
@@ -84,11 +85,12 @@ export const useLoginForm = (mode: LoginMode = 'escola') => {
       is_super_admin: Boolean(userData.is_super_admin),
     }
 
-    setAuth(user, response.token, tenant, tenants)
-    navigate(destino, { replace: true, state: null })
+    const emRegularizacao = Boolean(response.regularizacao)
+    setAuth(user, response.token, tenant, tenants, emRegularizacao)
+    navigate(emRegularizacao ? '/regularizar' : destino, { replace: true, state: null })
   }
 
-  const autenticar = async (values: LoginFormValues, tenantSlug?: string) => {
+  const autenticar = async (values: LoginFormValues, tenantSlug?: string, regularizacao = false) => {
     const activationCode = values.activation_code?.trim() ?? ''
 
     if (needsActivation && activationCode.length !== 6) {
@@ -98,6 +100,7 @@ export const useLoginForm = (mode: LoginMode = 'escola') => {
 
     setIsLoading(true)
     setError(null)
+    if (!regularizacao) setRegularizacaoPendente(false)
 
     try {
       if (mode === 'aluno') {
@@ -133,6 +136,7 @@ export const useLoginForm = (mode: LoginMode = 'escola') => {
           password: values.password,
           tenant_cnpj: unmaskCnpj(values.cnpj),
           activation_code: needsActivation ? activationCode : undefined,
+          regularizacao,
         })
         : await platformLogin({ email: values.email, password: values.password })
 
@@ -148,6 +152,19 @@ export const useLoginForm = (mode: LoginMode = 'escola') => {
         const tenants = normalizeInstituicoes(responseData.tenants)
         setEscolasPendentes(tenants)
         setError(responseData.message ?? 'Selecione a escola para continuar.')
+        return
+      }
+
+      if (
+        mode === 'escola' &&
+        (responseData?.code === 'subscription_inactive' ||
+          responseData?.code === 'subscription_canceled')
+      ) {
+        setRegularizacaoPendente(true)
+        setError(
+          responseData.message ??
+            'Sua assinatura está bloqueada. Você pode continuar para regularizar.',
+        )
         return
       }
 
@@ -183,6 +200,10 @@ export const useLoginForm = (mode: LoginMode = 'escola') => {
 
   const selecionarEscola = (slug: string) => {
     void autenticar(form.getValues(), slug)
+  }
+
+  const regularizar = () => {
+    void autenticar(form.getValues(), undefined, true)
   }
 
   const onResendCode = async () => {
@@ -226,6 +247,8 @@ export const useLoginForm = (mode: LoginMode = 'escola') => {
     isResending,
     needsActivation,
     escolasPendentes,
+    regularizacaoPendente,
+    regularizar,
     error,
   }
 }

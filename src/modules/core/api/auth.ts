@@ -12,6 +12,7 @@ export type LoginPayload = {
   password: string
   tenant_cnpj: string
   activation_code?: string
+  regularizacao?: boolean
 }
 
 export type RegistrarEscolaPayload = {
@@ -60,6 +61,7 @@ export async function login(payload: LoginPayload) {
     password: payload.password,
     tenant_cnpj: payload.tenant_cnpj,
     ...(payload.activation_code ? { activation_code: payload.activation_code } : {}),
+    ...(payload.regularizacao ? { regularizacao: true } : {}),
   })
 
   return data

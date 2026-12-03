@@ -6,6 +6,7 @@ import { Input } from '@/shared/components/ui/input'
 import { Card, CardContent } from '@/shared/components/ui/card'
 import { Badge } from '@/shared/components/ui/badge'
 import { PaginationCustom } from '@/shared/components/ui/pagination-custom'
+import { usePlatformPermissao } from '@/shared/lib/platformPermissoes'
 import { useSolicitacoes } from './hooks/useSolicitacoes'
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
@@ -31,6 +32,7 @@ function formatPrice(value?: number) {
 }
 
 export function PlatformSolicitacoesPage() {
+  const { podeEditar } = usePlatformPermissao('solicitacoes')
   const {
     solicitacoes,
     pagination,
@@ -155,6 +157,16 @@ export function PlatformSolicitacoesPage() {
                         <td className="px-5 py-4">
                           <p className="text-sm font-medium text-zinc-800">{item.plano?.nome}</p>
                           <p className="text-xs text-zinc-400">{formatPrice(item.plano?.preco)}/mês</p>
+                          {item.cupom && (
+                            <p className="text-xs text-indigo-600 font-medium mt-0.5">
+                              Cupom {item.cupom.codigo}:{' '}
+                              {item.cupom.tipo === 'percentual'
+                                ? `${item.cupom.valor}%`
+                                : formatPrice(item.cupom.valor)}
+                              {item.cupom.desconto !== null && ` (-${formatPrice(item.cupom.desconto)}/mês)`}
+                              {item.cupom.duracao_meses ? ` por ${item.cupom.duracao_meses} mês(es)` : ''}
+                            </p>
+                          )}
                         </td>
                         <td className="px-5 py-4">
                           <p className="text-sm text-zinc-800">{item.usuario?.nome}</p>
@@ -167,7 +179,7 @@ export function PlatformSolicitacoesPage() {
                           {formatDate(item.created_at)}
                         </td>
                         <td className="px-5 py-4">
-                          {item.status === 'pendente' ? (
+                          {item.status === 'pendente' && podeEditar ? (
                             <div className="flex items-center justify-end gap-2">
                               <Button
                                 size="sm"

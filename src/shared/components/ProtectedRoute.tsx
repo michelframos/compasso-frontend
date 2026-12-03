@@ -16,9 +16,14 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   const tenants = useAuthStore((state) => state.tenants)
   const user = useAuthStore((state) => state.user)
   const impersonation = useAuthStore((state) => state.impersonation)
+  const modoRegularizacao = useAuthStore((state) => state.modoRegularizacao)
 
   if (!isAuthenticated) {
     return <Navigate to={loginPath} replace />
+  }
+
+  if (modoRegularizacao) {
+    return <Navigate to="/regularizar" replace />
   }
 
   if (user?.deve_trocar_senha) {

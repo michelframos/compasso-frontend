@@ -5,11 +5,13 @@ import { Input } from '@/shared/components/ui/input'
 import { Label } from '@/shared/components/ui/label'
 import { Button } from '@/shared/components/ui/button'
 import { RichTextEditor } from '@/shared/components/ui/rich-text-editor'
+import { usePlatformPermissao } from '@/shared/lib/platformPermissoes'
 import { useConfiguracoesPlataforma } from './hooks/useConfiguracoesPlataforma'
 
 type Aba = 'gratuidade' | 'email' | 'pagamentos'
 
 export function PlatformConfiguracoesPage() {
+  const { podeEditar } = usePlatformPermissao('configuracoes')
   const {
     form,
     isLoading,
@@ -186,25 +188,31 @@ export function PlatformConfiguracoesPage() {
                 <span className="text-sm font-medium text-zinc-800">Billing online ativo</span>
               </label>
 
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => void onTestBilling()}
-                disabled={isTesting}
-                className="rounded-full"
-              >
-                {isTesting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                Testar conexão
-              </Button>
+              {podeEditar && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => void onTestBilling()}
+                  disabled={isTesting}
+                  className="rounded-full"
+                >
+                  {isTesting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                  Testar conexão
+                </Button>
+              )}
             </div>
           )}
         </div>
 
         <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-zinc-100">
-          <Button type="submit" disabled={isSubmitting} className="rounded-full bg-indigo-600 hover:bg-indigo-700">
-            {isSubmitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-            Salvar
-          </Button>
+          {podeEditar ? (
+            <Button type="submit" disabled={isSubmitting} className="rounded-full bg-indigo-600 hover:bg-indigo-700">
+              {isSubmitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+              Salvar
+            </Button>
+          ) : (
+            <p className="text-xs text-zinc-500">Seu perfil só pode visualizar estas configurações.</p>
+          )}
         </div>
       </form>
     </div>

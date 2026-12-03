@@ -10,6 +10,7 @@ import { UsuariosList } from './components/UsuariosList';
 import { ConfiguracaoWhatsappTab } from '@/modules/notificacoes'
 import { useHasModulo } from '@/shared/hooks/useHasModulo'
 import { useAuthStore } from '@/shared/store/useAuthStore'
+import { getConfiguracaoCobrancaOnline } from '@/modules/core/api/assinatura'
 
 type ConfigTab = 'pix' | 'mensalidades' | 'cobrancas' | 'empresa' | 'usuarios' | 'whatsapp' | 'modulos' | 'professores'
 
@@ -17,12 +18,37 @@ export const ConfiguracoesPage: React.FC = () => {
     const hasFinanceiro = useHasModulo('financeiro');
     const isAdmin = useAuthStore((s) => s.user?.role === 'admin');
     const [activeTab, setActiveTab] = useState<ConfigTab>('empresa');
+    const [billingDisponivel, setBillingDisponivel] = useState(false);
 
     useEffect(() => {
-        if ((activeTab === 'pix' || activeTab === 'mensalidades' || activeTab === 'cobrancas') && !hasFinanceiro) {
-            setActiveTab('whatsapp');
+        if (!hasFinanceiro || !isAdmin) {
+            setBillingDisponivel(false);
+            return;
         }
-    }, [activeTab, hasFinanceiro]);
+
+        let cancelado = false;
+        getConfiguracaoCobrancaOnline()
+            .then((config) => {
+                if (!cancelado) setBillingDisponivel(Boolean(config.billing_disponivel));
+            })
+            .catch(() => {
+                if (!cancelado) setBillingDisponivel(false);
+            });
+
+        return () => {
+            cancelado = true;
+        };
+    }, [hasFinanceiro, isAdmin]);
+
+    const mostrarCobrancas = hasFinanceiro && isAdmin && billingDisponivel;
+
+    useEffect(() => {
+        if ((activeTab === 'pix' || activeTab === 'mensalidades') && !hasFinanceiro) {
+            setActiveTab('whatsapp');
+        } else if (activeTab === 'cobrancas' && !mostrarCobrancas) {
+            setActiveTab('empresa');
+        }
+    }, [activeTab, hasFinanceiro, mostrarCobrancas]);
 
     return (
         <div className="space-y-6 mx-auto">
@@ -79,7 +105,7 @@ export const ConfiguracoesPage: React.FC = () => {
                             Mensalidades
                         </button>
                         )}
-                        {hasFinanceiro && isAdmin && (
+                        {mostrarCobrancas && (
                         <button
                             type="button"
                             onClick={() => setActiveTab('cobrancas')}
@@ -150,7 +176,7 @@ export const ConfiguracoesPage: React.FC = () => {
                         <ConfiguracaoPixForm />
                     ) : activeTab === 'mensalidades' && hasFinanceiro ? (
                         <ConfiguracaoMensalidadesForm />
-                    ) : activeTab === 'cobrancas' && hasFinanceiro && isAdmin ? (
+                    ) : activeTab === 'cobrancas' && mostrarCobrancas ? (
                         <ConfiguracaoCobrancaOnlineForm />
                     ) : activeTab === 'whatsapp' ? (
                         <ConfiguracaoWhatsappTab />

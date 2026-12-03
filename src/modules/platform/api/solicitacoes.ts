@@ -21,6 +21,13 @@ export interface PlatformSolicitacao {
     preco: number
     limite_alunos: number | null
   } | null
+  cupom?: {
+    codigo: string
+    tipo: 'percentual' | 'valor'
+    valor: number
+    duracao_meses: number | null
+    desconto: number | null
+  } | null
   usuario?: {
     id: number
     nome: string

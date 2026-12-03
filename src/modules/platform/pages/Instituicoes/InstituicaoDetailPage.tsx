@@ -23,6 +23,7 @@ import { useImpersonation } from '../../hooks/useImpersonation'
 import { useInstituicaoUsuarios } from './hooks/useInstituicaoUsuarios'
 import type { PlatformInstituicao } from '../../types'
 import { getErrorMessage } from '@/shared/lib/utils'
+import { usePlatformPermissao } from '@/shared/lib/platformPermissoes'
 import { toast } from 'sonner'
 
 const STATUS_BADGE: Record<string, { label: string; className: string }> = {
@@ -60,6 +61,7 @@ export function InstituicaoDetailPage() {
   } = useInstituicaoUsuarios(instituicaoId)
 
   const { enterAsUser, isStarting, isImpersonating } = useImpersonation()
+  const { podeEditar } = usePlatformPermissao('instituicoes')
   const [enteringUserId, setEnteringUserId] = useState<number | null>(null)
   const [isProvisioningSubconta, setIsProvisioningSubconta] = useState(false)
 
@@ -157,12 +159,14 @@ export function InstituicaoDetailPage() {
             <p className="text-zinc-500 text-sm mt-1">{instituicao.slug}</p>
           </div>
         </div>
-        <Button asChild variant="outline" className="rounded-full self-start">
-          <Link to={`/platform/instituicoes/${instituicao.id}/editar`}>
-            <Edit className="w-4 h-4 mr-2" />
-            Editar escola
-          </Link>
-        </Button>
+        {podeEditar && (
+          <Button asChild variant="outline" className="rounded-full self-start">
+            <Link to={`/platform/instituicoes/${instituicao.id}/editar`}>
+              <Edit className="w-4 h-4 mr-2" />
+              Editar escola
+            </Link>
+          </Button>
+        )}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -207,15 +211,17 @@ export function InstituicaoDetailPage() {
               )}
             </div>
           </div>
-          <Button
-            variant="outline"
-            className="rounded-full"
-            disabled={isProvisioningSubconta}
-            onClick={() => void handleProvisionarSubconta()}
-          >
-            {isProvisioningSubconta ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
-            Criar/retentar subconta
-          </Button>
+          {podeEditar && (
+            <Button
+              variant="outline"
+              className="rounded-full"
+              disabled={isProvisioningSubconta}
+              onClick={() => void handleProvisionarSubconta()}
+            >
+              {isProvisioningSubconta ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
+              Criar/retentar subconta
+            </Button>
+          )}
         </CardContent>
       </Card>
 
@@ -292,21 +298,23 @@ export function InstituicaoDetailPage() {
                             )}
                           </td>
                           <td className="px-6 py-4 text-right">
-                            <Button
-                              size="sm"
-                              disabled={isBlocked || isEntering}
-                              onClick={() => {
-                                if (isBlocked) {
-                                  toast.error('Não é possível impersonar outro super-admin.')
-                                  return
-                                }
-                                handleEnterAs(usuario.id)
-                              }}
-                              className="rounded-full bg-indigo-600 hover:bg-indigo-700"
-                            >
-                              <LogIn className="w-3.5 h-3.5 mr-1.5" />
-                              {isEntering ? 'Entrando...' : 'Entrar como'}
-                            </Button>
+                            {podeEditar && (
+                              <Button
+                                size="sm"
+                                disabled={isBlocked || isEntering}
+                                onClick={() => {
+                                  if (isBlocked) {
+                                    toast.error('Não é possível impersonar outro super-admin.')
+                                    return
+                                  }
+                                  handleEnterAs(usuario.id)
+                                }}
+                                className="rounded-full bg-indigo-600 hover:bg-indigo-700"
+                              >
+                                <LogIn className="w-3.5 h-3.5 mr-1.5" />
+                                {isEntering ? 'Entrando...' : 'Entrar como'}
+                              </Button>
+                            )}
                           </td>
                         </tr>
                       )
