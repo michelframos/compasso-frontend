@@ -6,6 +6,9 @@ export type PlatformTela =
   | 'cupons'
   | 'depoimentos'
   | 'modulos'
+  | 'faqs'
+  | 'paginas'
+  | 'contatos'
   | 'solicitacoes'
   | 'configuracoes'
   | 'usuarios'
@@ -38,6 +41,9 @@ export const PLATFORM_TELAS_ROTAS: Array<{ tela: PlatformTela; path: string }> =
   { tela: 'cupons', path: '/platform/cupons' },
   { tela: 'depoimentos', path: '/platform/depoimentos' },
   { tela: 'modulos', path: '/platform/modulos' },
+  { tela: 'faqs', path: '/platform/faqs' },
+  { tela: 'paginas', path: '/platform/paginas' },
+  { tela: 'contatos', path: '/platform/contatos' },
   { tela: 'solicitacoes', path: '/platform/solicitacoes' },
   { tela: 'configuracoes', path: '/platform/configuracoes' },
   { tela: 'usuarios', path: '/platform/usuarios' },

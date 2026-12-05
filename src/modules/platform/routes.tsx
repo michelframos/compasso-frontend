@@ -125,8 +125,37 @@ export const platformRoutes: RouteObject[] = [
     handle: { title: 'Editar Módulo' },
   },
   {
-    path: 'solicitacoes',
-    element: protegida('solicitacoes', lazyRoute(() => import('./pages/Solicitacoes'), 'PlatformSolicitacoesPage')),
+    path: 'faqs',
+    element: protegida('faqs', lazyRoute(() => import('./pages/Faqs'), 'PlatformFaqsPage')),
+    handle: { title: 'FAQ do site' },
+  },
+  {
+    path: 'faqs/novo',
+    element: protegida('faqs', lazyRoute(() => import('./pages/Faqs/FaqFormPage'), 'FaqFormPage'), 'criar'),
+    handle: { title: 'Nova pergunta' },
+  },
+  {
+    path: 'faqs/:id/editar',
+    element: protegida('faqs', lazyRoute(() => import('./pages/Faqs/FaqFormPage'), 'FaqFormPage'), 'editar'),
+    handle: { title: 'Editar pergunta' },
+  },
+  {
+    path: 'paginas',
+    element: protegida('paginas', lazyRoute(() => import('./pages/Paginas'), 'PlatformPaginasPage')),
+    handle: { title: 'Termos e privacidade' },
+  },
+  {
+    path: 'paginas/:slug',
+    element: protegida('paginas', lazyRoute(() => import('./pages/Paginas/PaginaFormPage'), 'PaginaFormPage'), 'editar'),
+    handle: { title: 'Editar página' },
+  },
+  {
+    path: 'contatos',
+    element: protegida('contatos', lazyRoute(() => import('./pages/Contatos'), 'PlatformContatosPage')),
+    handle: { title: 'Contatos do site' },
+  },
+  {
+    path: 'solicitacoes',    element: protegida('solicitacoes', lazyRoute(() => import('./pages/Solicitacoes'), 'PlatformSolicitacoesPage')),
     handle: { title: 'Solicitações' },
   },
   {
