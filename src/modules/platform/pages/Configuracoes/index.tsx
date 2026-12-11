@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react'
 import type { Editor } from '@tiptap/react'
-import { Clock, CreditCard, Loader2, Mail } from 'lucide-react'
+import { Clock, CreditCard, Inbox, Loader2, Mail } from 'lucide-react'
 import { Input } from '@/shared/components/ui/input'
 import { Label } from '@/shared/components/ui/label'
 import { Button } from '@/shared/components/ui/button'
@@ -8,7 +8,7 @@ import { RichTextEditor } from '@/shared/components/ui/rich-text-editor'
 import { usePlatformPermissao } from '@/shared/lib/platformPermissoes'
 import { useConfiguracoesPlataforma } from './hooks/useConfiguracoesPlataforma'
 
-type Aba = 'gratuidade' | 'email' | 'pagamentos'
+type Aba = 'gratuidade' | 'email' | 'contato' | 'pagamentos'
 
 export function PlatformConfiguracoesPage() {
   const { podeEditar } = usePlatformPermissao('configuracoes')
@@ -77,6 +77,10 @@ export function PlatformConfiguracoesPage() {
             <Mail className="w-4 h-4" />
             E-mail de cadastro
           </button>
+          <button type="button" onClick={() => setAba('contato')} className={tabClass(aba === 'contato')}>
+            <Inbox className="w-4 h-4" />
+            Contato do site
+          </button>
           <button type="button" onClick={() => setAba('pagamentos')} className={tabClass(aba === 'pagamentos')}>
             <CreditCard className="w-4 h-4" />
             Pagamentos
@@ -140,6 +144,23 @@ export function PlatformConfiguracoesPage() {
                   <p className="text-xs text-rose-500">{errors.email_cadastro_corpo.message}</p>
                 )}
               </div>
+            </div>
+          ) : aba === 'contato' ? (
+            <div className="max-w-xl space-y-2">
+              <Label htmlFor="contato_email_destino">E-mail que recebe os contatos do site</Label>
+              <Input
+                id="contato_email_destino"
+                type="email"
+                placeholder="contato@suaempresa.com"
+                {...register('contato_email_destino')}
+              />
+              {errors.contato_email_destino && (
+                <p className="text-xs text-rose-500">{errors.contato_email_destino.message}</p>
+              )}
+              <p className="text-xs text-zinc-500">
+                Cada mensagem enviada pelo formulário público é salva em &quot;Contatos do site&quot; e, se este
+                e-mail estiver preenchido, também é encaminhada para ele. Deixe vazio para não enviar e-mail.
+              </p>
             </div>
           ) : (
             <div className="max-w-xl space-y-5">

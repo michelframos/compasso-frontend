@@ -259,3 +259,47 @@ export interface PlatformUsuarioFormData {
   id_platform_perfil: number | null
   platform_ativo: boolean
 }
+
+export interface Faq {
+  id: number
+  pergunta: string
+  resposta: string
+  ordem: number
+  ativo: boolean
+  created_at?: string
+  updated_at?: string
+  deleted_at?: string | null
+}
+
+export interface FaqFormData {
+  pergunta: string
+  resposta: string
+  ordem: number
+  ativo: boolean
+}
+
+export type PaginaSiteSlug = 'termos' | 'privacidade'
+
+export interface PaginaSite {
+  slug: PaginaSiteSlug
+  titulo: string
+  conteudo: string | null
+  publicada: boolean
+  updated_at: string | null
+}
+
+export type ContatoSiteStatus = 'novo' | 'lido' | 'respondido'
+
+export interface ContatoSite {
+  id: number
+  nome: string
+  email: string
+  telefone: string | null
+  escola: string | null
+  mensagem: string
+  status: ContatoSiteStatus
+  observacao_interna: string | null
+  ip: string | null
+  created_at: string
+  updated_at?: string
+}

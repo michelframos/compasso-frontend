@@ -41,6 +41,7 @@ export interface PlatformConfiguracoes {
   billing_enabled: boolean
   billing_gateway_api_key_masked: string | null
   billing_configured: boolean
+  contato_email_destino: string | null
   variaveis_email: Array<{ chave: string; descricao: string }>
 }
 
@@ -51,6 +52,7 @@ export type PlatformConfiguracoesPayload = Partial<{
   billing_gateway_url: string | null
   billing_enabled: boolean
   billing_gateway_api_key: string | null
+  contato_email_destino: string | null
 }>
 
 export async function getConfiguracoes() {

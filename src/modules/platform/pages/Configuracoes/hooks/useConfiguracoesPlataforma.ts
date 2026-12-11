@@ -29,6 +29,12 @@ const configuracoesSchema = z.object({
     .or(z.literal('')),
   billing_gateway_api_key: z.string().optional().or(z.literal('')),
   billing_enabled: z.boolean(),
+  contato_email_destino: z
+    .string()
+    .trim()
+    .refine((value) => value === '' || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value), 'Informe um e-mail válido')
+    .optional()
+    .or(z.literal('')),
 })
 
 export type ConfiguracoesFormValues = z.infer<typeof configuracoesSchema>
@@ -50,6 +56,7 @@ export const useConfiguracoesPlataforma = () => {
       billing_gateway_url: '',
       billing_gateway_api_key: '',
       billing_enabled: false,
+      contato_email_destino: '',
     },
   })
 
@@ -64,6 +71,7 @@ export const useConfiguracoesPlataforma = () => {
           billing_gateway_url: config.billing_gateway_url ?? '',
           billing_gateway_api_key: config.billing_gateway_api_key_masked ?? '',
           billing_enabled: Boolean(config.billing_enabled),
+          contato_email_destino: config.contato_email_destino ?? '',
         })
         setVariaveis(config.variaveis_email ?? [])
         setBillingConfigured(Boolean(config.billing_configured))
@@ -87,6 +95,7 @@ export const useConfiguracoesPlataforma = () => {
         email_cadastro_corpo: values.email_cadastro_corpo,
         billing_gateway_url: values.billing_gateway_url || null,
         billing_enabled: values.billing_enabled,
+        contato_email_destino: values.contato_email_destino || null,
         billing_gateway_api_key: values.billing_gateway_api_key || null,
       })
       form.reset({
@@ -96,6 +105,7 @@ export const useConfiguracoesPlataforma = () => {
         billing_gateway_url: config.billing_gateway_url ?? '',
         billing_gateway_api_key: config.billing_gateway_api_key_masked ?? '',
         billing_enabled: Boolean(config.billing_enabled),
+        contato_email_destino: config.contato_email_destino ?? '',
       })
       setBillingConfigured(Boolean(config.billing_configured))
       setKeyMasked(config.billing_gateway_api_key_masked)
