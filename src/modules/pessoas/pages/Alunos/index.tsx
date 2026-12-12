@@ -43,8 +43,8 @@ export const AlunosPage: React.FC = () => {
     }, [searchTerm, sortConfig.key, sortConfig.direction, fetchAlunos]);
 
     const handleOpenCreate = () => {
-        if (atLimit) {
-            toast.error('Limite de alunos do plano atingido. Faça upgrade para continuar.');
+            if (atLimit) {
+            toast.error('Limite de alunos atingido. Contrate um plano ou faça upgrade para continuar.');
             return;
         }
         navigate('/alunos/novo');
@@ -93,8 +93,8 @@ export const AlunosPage: React.FC = () => {
                         <AlertTriangle className={`w-4 h-4 mt-0.5 shrink-0 ${atLimit ? 'text-amber-600' : 'text-zinc-500'}`} />
                         <p>
                             {atLimit
-                                ? `Limite de ${limiteAlunos} alunos do plano atingido (${totalAlunos}/${limiteAlunos}). Faça upgrade para cadastrar novos alunos.`
-                                : `Você está próximo do limite do plano (${totalAlunos}/${limiteAlunos} alunos).`}
+                                ? `Limite de ${limiteAlunos} alunos atingido (${totalAlunos}/${limiteAlunos}). Contrate um plano ou faça upgrade para cadastrar novos alunos.`
+                                : `Você está próximo do limite de alunos (${totalAlunos}/${limiteAlunos}).`}
                         </p>
                     </div>
                     <Button asChild size="sm" className="rounded-full shrink-0 bg-indigo-600 hover:bg-indigo-700">
