@@ -35,6 +35,15 @@ const baseInstituicaoSchema = z.object({
   id_cidade: idOpcional,
   status: z.enum(['a', 'i', 's']).default('a'),
   id_plano_assinatura: idOpcional,
+  preco_assinatura: z
+    .union([z.string(), z.number(), z.null()])
+    .optional()
+    .transform((valor) => {
+      if (valor === '' || valor === null || valor === undefined) return null
+      const numero = Number(valor)
+      return Number.isFinite(numero) && numero >= 0 ? numero : null
+    })
+    .pipe(z.number().min(0).nullable()),
   assinatura_status: z.enum(['trialing', 'active', 'past_due', 'canceled']).default('trialing'),
   assinatura_inicia_em: z.string().optional().default(''),
   trial_mode: z.enum(['padrao', 'dias', 'data']).default('padrao'),
@@ -87,6 +96,7 @@ export const useInstituicaoForm = (instituicaoId?: number, onSuccess?: () => voi
       id_cidade: null,
       status: 'a',
       id_plano_assinatura: null,
+      preco_assinatura: null,
       assinatura_status: 'trialing',
       assinatura_inicia_em: '',
       trial_mode: 'padrao',
@@ -139,6 +149,9 @@ export const useInstituicaoForm = (instituicaoId?: number, onSuccess?: () => voi
           id_cidade: inst.id_cidade,
           status: inst.status,
           id_plano_assinatura: inst.id_plano_assinatura,
+          preco_assinatura: inst.preco_assinatura !== null && inst.preco_assinatura !== undefined
+            ? Number(inst.preco_assinatura)
+            : null,
           assinatura_status: inst.assinatura_status,
           assinatura_inicia_em: toDateInput(inst.assinatura_inicia_em),
           trial_mode: trialMode,
@@ -186,6 +199,7 @@ export const useInstituicaoForm = (instituicaoId?: number, onSuccess?: () => voi
         id_cidade: values.id_cidade,
         status: values.status,
         id_plano_assinatura: values.id_plano_assinatura,
+        preco_assinatura: values.preco_assinatura,
         assinatura_status: values.assinatura_status,
         assinatura_inicia_em: values.assinatura_inicia_em || null,
         ...trial,

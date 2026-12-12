@@ -212,6 +212,19 @@ export function InstituicaoForm({
             </select>
           </div>
           <div className="space-y-2">
+            <Label htmlFor="preco_assinatura">Valor da assinatura (R$)</Label>
+            <Input
+              id="preco_assinatura"
+              type="number"
+              step="0.01"
+              min="0"
+              placeholder="Opcional"
+              {...register('preco_assinatura')}
+            />
+            <p className="text-xs text-zinc-400">Se preenchido, substitui o preço do plano.</p>
+            {errors.preco_assinatura && <p className="text-xs text-rose-500">{errors.preco_assinatura.message}</p>}
+          </div>
+          <div className="space-y-2">
             <Label htmlFor="status">Status administrativo</Label>
             <select id="status" className="w-full h-10 rounded-md border border-zinc-200 px-3 text-sm" {...register('status')}>
               {Object.entries(STATUS_LABELS).map(([value, label]) => (

@@ -55,6 +55,7 @@ export interface PlatformInstituicao {
   id_cidade: number | null
   status: InstituicaoStatus
   id_plano_assinatura: number | null
+  preco_assinatura: number | null
   plano?: PlanoAssinatura | null
   trial_ends_at: string | null
   trial_usa_padrao: boolean
@@ -191,6 +192,7 @@ export interface InstituicaoFormData {
   id_cidade: number | null
   status: InstituicaoStatus
   id_plano_assinatura: number | null
+  preco_assinatura: number | null
   assinatura_status: AssinaturaStatus
   assinatura_inicia_em: string
   trial_mode: 'padrao' | 'dias' | 'data'
