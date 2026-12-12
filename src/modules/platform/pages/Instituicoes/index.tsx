@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Building2, Edit, Eye, Plus, Search, Trash2 } from 'lucide-react'
+import { Building2, Edit, Eye, LogIn, Plus, Search, Trash2 } from 'lucide-react'
 import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
 import { Card, CardContent } from '@/shared/components/ui/card'
@@ -11,6 +11,7 @@ import { toast } from 'sonner'
 import { getErrorMessage } from '@/shared/lib/utils'
 import { usePlatformPermissao } from '@/shared/lib/platformPermissoes'
 import { useInstituicoes } from './hooks/useInstituicoes'
+import { ImpersonateUsuarioDialog } from './components/ImpersonateUsuarioDialog'
 import type { PlatformInstituicao } from '../../../types'
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
@@ -51,6 +52,7 @@ export function PlatformInstituicoesPage() {
   } = useInstituicoes()
   const { podeCriar, podeEditar, podeExcluir } = usePlatformPermissao('instituicoes')
   const [deletingId, setDeletingId] = useState<number | null>(null)
+  const [impersonateInstituicao, setImpersonateInstituicao] = useState<PlatformInstituicao | null>(null)
 
   const handleDeleteConfirm = async () => {
     if (!deletingId) return
@@ -186,6 +188,17 @@ export function PlatformInstituicoesPage() {
                               <Eye className="w-4 h-4" />
                             </Button>
                             {podeEditar && (
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8 rounded-full text-indigo-600"
+                                onClick={() => setImpersonateInstituicao(item)}
+                                title="Entrar como"
+                              >
+                                <LogIn className="w-4 h-4" />
+                              </Button>
+                            )}
+                            {podeEditar && (
                               <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" onClick={() => navigate(`/platform/instituicoes/${item.id}/editar`)}>
                                 <Edit className="w-4 h-4" />
                               </Button>
@@ -222,6 +235,13 @@ export function PlatformInstituicoesPage() {
         description="Esta ação não pode ser desfeita. A escola será removida do sistema."
         confirmLabel="Excluir"
         onConfirm={handleDeleteConfirm}
+      />
+
+      <ImpersonateUsuarioDialog
+        key={impersonateInstituicao?.id ?? 'closed'}
+        instituicao={impersonateInstituicao}
+        open={!!impersonateInstituicao}
+        onOpenChange={(open) => !open && setImpersonateInstituicao(null)}
       />
     </div>
   )

@@ -65,6 +65,7 @@ export interface ListInstituicaoUsuariosParams {
   page?: number
   per_page?: number
   search?: string
+  role?: string
 }
 
 export async function listInstituicaoUsuarios(instituicaoId: number, params: ListInstituicaoUsuariosParams = {}) {

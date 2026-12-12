@@ -273,6 +273,7 @@ export function InstituicaoDetailPage() {
                   <tbody className="divide-y divide-zinc-50">
                     {usuarios.map((usuario) => {
                       const isBlocked = usuario.is_super_admin
+                      const isAdmin = usuario.role === 'admin'
                       const isEntering = enteringUserId === usuario.id && (isStarting || isImpersonating)
 
                       return (
@@ -298,7 +299,7 @@ export function InstituicaoDetailPage() {
                             )}
                           </td>
                           <td className="px-6 py-4 text-right">
-                            {podeEditar && (
+                            {podeEditar && isAdmin && (
                               <Button
                                 size="sm"
                                 disabled={isBlocked || isEntering}
