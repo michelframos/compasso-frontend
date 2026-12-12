@@ -212,7 +212,7 @@ export function InstituicaoForm({
             </select>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="preco_assinatura">Valor da assinatura (R$)</Label>
+            <Label htmlFor="preco_assinatura">Valor mensal (R$)</Label>
             <Input
               id="preco_assinatura"
               type="number"
@@ -221,8 +221,21 @@ export function InstituicaoForm({
               placeholder="Opcional"
               {...register('preco_assinatura')}
             />
-            <p className="text-xs text-zinc-400">Se preenchido, substitui o preço do plano.</p>
+            <p className="text-xs text-zinc-400">Se preenchido, substitui o preço mensal do plano.</p>
             {errors.preco_assinatura && <p className="text-xs text-rose-500">{errors.preco_assinatura.message}</p>}
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="preco_assinatura_anual">Valor anual (R$)</Label>
+            <Input
+              id="preco_assinatura_anual"
+              type="number"
+              step="0.01"
+              min="0"
+              placeholder="Opcional"
+              {...register('preco_assinatura_anual')}
+            />
+            <p className="text-xs text-zinc-400">Se preenchido, substitui o preço anual do plano.</p>
+            {errors.preco_assinatura_anual && <p className="text-xs text-rose-500">{errors.preco_assinatura_anual.message}</p>}
           </div>
           <div className="space-y-2">
             <Label htmlFor="status">Status administrativo</Label>

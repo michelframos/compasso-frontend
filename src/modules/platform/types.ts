@@ -22,6 +22,7 @@ export interface PlanoAssinatura {
   nome: string
   descricao: string | null
   preco_mensal: string | number
+  preco_anual: string | number | null
   limite_alunos: number | null
   modulos: string[]
   ativo: boolean
@@ -56,6 +57,7 @@ export interface PlatformInstituicao {
   status: InstituicaoStatus
   id_plano_assinatura: number | null
   preco_assinatura: number | null
+  preco_assinatura_anual: number | null
   plano?: PlanoAssinatura | null
   trial_ends_at: string | null
   trial_usa_padrao: boolean
@@ -79,6 +81,7 @@ export interface PlanoFormData {
   nome: string
   descricao: string | null
   preco_mensal: number
+  preco_anual: number | null
   limite_alunos: number | null
   modulos: string[]
   ativo: boolean
@@ -193,6 +196,7 @@ export interface InstituicaoFormData {
   status: InstituicaoStatus
   id_plano_assinatura: number | null
   preco_assinatura: number | null
+  preco_assinatura_anual: number | null
   assinatura_status: AssinaturaStatus
   assinatura_inicia_em: string
   trial_mode: 'padrao' | 'dias' | 'data'

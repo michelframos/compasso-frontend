@@ -86,6 +86,8 @@ export const AssinaturaPage: React.FC = () => {
     setSelectedPlanoId,
     selectedMethod,
     setSelectedMethod,
+    selectedCycle,
+    setSelectedCycle,
     cupomCodigo,
     setCupomCodigo,
     cupomPreview,
@@ -134,7 +136,12 @@ export const AssinaturaPage: React.FC = () => {
     : assinaturaVigente
       ? (atual?.plano?.id ?? null)
       : null
-  const valorMensal = cobranca && assinaturaAtivaOnline ? cobranca.amount : atual?.plano?.preco
+  const cicloVigente = (cobranca?.cycle === 'YEARLY' ? 'YEARLY' : 'MONTHLY') as 'MONTHLY' | 'YEARLY'
+  const sufixoCiclo = (cycle: 'MONTHLY' | 'YEARLY') => (cycle === 'YEARLY' ? '/ano' : '/mês')
+  const precoPlano = (plano: { preco: number; preco_anual?: number | null }, cycle: 'MONTHLY' | 'YEARLY') =>
+    cycle === 'YEARLY' && plano.preco_anual != null ? Number(plano.preco_anual) : Number(plano.preco)
+  const temPrecoAnual = planos.some((p) => p.preco_anual != null)
+  const valorPeriodo = cobranca && assinaturaAtivaOnline ? cobranca.amount : atual?.plano?.preco
   const proximaCobranca = assinaturaAtivaOnline ? cobranca?.next_due_date : null
   const ajustePendente =
     cobranca?.ajuste && cobranca.ajuste.status && ['pending', 'overdue'].includes(cobranca.ajuste.status)
@@ -226,17 +233,19 @@ export const AssinaturaPage: React.FC = () => {
           </div>
 
           <dl className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {valorMensal != null && (
+            {valorPeriodo != null && (
               <div>
-                <dt className="text-xs font-bold uppercase text-zinc-400">Valor mensal</dt>
-                <dd className="text-sm font-semibold text-zinc-900 mt-1">{formatPrice(valorMensal)}</dd>
+                <dt className="text-xs font-bold uppercase text-zinc-400">
+                  Valor {cicloVigente === 'YEARLY' ? 'anual' : 'mensal'}
+                </dt>
+                <dd className="text-sm font-semibold text-zinc-900 mt-1">{formatPrice(valorPeriodo)}</dd>
               </div>
             )}
             {assinaturaAtivaOnline && cobranca?.valor_desconto ? (
               <div>
                 <dt className="text-xs font-bold uppercase text-zinc-400">Desconto</dt>
                 <dd className="text-sm font-semibold text-emerald-700 mt-1">
-                  -{formatPrice(cobranca.valor_desconto)}/mês
+                  -{formatPrice(cobranca.valor_desconto)}{sufixoCiclo(cicloVigente)}
                   {cobranca.cupom ? ` (${cobranca.cupom.codigo})` : ''}
                   {cobranca.desconto_ate && (
                     <span className="block text-xs font-normal text-zinc-500">
@@ -377,7 +386,7 @@ export const AssinaturaPage: React.FC = () => {
                 {cobranca.plano ? ` — ${cobranca.plano.nome}` : ''}
               </p>
               <p className="text-xs text-sky-700 mt-1">
-                {formatPrice(cobranca.amount)}/mês · {cobranca.method.toUpperCase()}
+                {formatPrice(cobranca.amount)}{sufixoCiclo(cobranca.cycle === 'YEARLY' ? 'YEARLY' : 'MONTHLY')} · {cobranca.method.toUpperCase()}
                 {cobranca.cupom ? ` · cupom ${cobranca.cupom.codigo}` : ''}
               </p>
             </div>
@@ -484,6 +493,33 @@ export const AssinaturaPage: React.FC = () => {
         </div>
       )}
 
+      {!assinaturaAtivaOnline && temPrecoAnual && (
+        <div className="space-y-3">
+          <p className="text-sm font-bold text-zinc-700">Período de cobrança</p>
+          <div className="flex flex-wrap gap-2">
+            {([
+              { value: 'MONTHLY' as const, label: 'Mensal' },
+              { value: 'YEARLY' as const, label: 'Anual' },
+            ]).map((ciclo) => (
+              <button
+                key={ciclo.value}
+                type="button"
+                disabled={checkoutEmAndamento || hasPendingSolicitacao}
+                onClick={() => setSelectedCycle(ciclo.value)}
+                className={cn(
+                  'px-4 py-2 rounded-xl border text-sm font-semibold transition-all',
+                  selectedCycle === ciclo.value
+                    ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
+                    : 'border-zinc-200 text-zinc-600 hover:border-indigo-200',
+                )}
+              >
+                {ciclo.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {isLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {Array.from({ length: 3 }).map((_, i) => (
@@ -495,18 +531,21 @@ export const AssinaturaPage: React.FC = () => {
           {planos.map((plano) => {
             const selected = selectedPlanoId === plano.id
             const isPlanoAtual = planoAtualId === plano.id
+            const cicloExibicao = assinaturaAtivaOnline ? cicloVigente : selectedCycle
+            const precoExibido = precoPlano(plano, cicloExibicao)
+            const anualIndisponivel = cicloExibicao === 'YEARLY' && plano.preco_anual == null
 
             return (
               <div
                 key={plano.id}
                 role="button"
-                tabIndex={locked ? -1 : 0}
-                aria-disabled={locked}
+                tabIndex={locked || anualIndisponivel ? -1 : 0}
+                aria-disabled={locked || anualIndisponivel}
                 onClick={() => {
-                  if (!locked) setSelectedPlanoId(plano.id)
+                  if (!locked && !anualIndisponivel) setSelectedPlanoId(plano.id)
                 }}
                 onKeyDown={(e) => {
-                  if (!locked && (e.key === 'Enter' || e.key === ' ')) {
+                  if (!locked && !anualIndisponivel && (e.key === 'Enter' || e.key === ' ')) {
                     e.preventDefault()
                     setSelectedPlanoId(plano.id)
                   }
@@ -516,9 +555,9 @@ export const AssinaturaPage: React.FC = () => {
                   selected
                     ? 'border-indigo-600 shadow-xl shadow-indigo-100 ring-2 ring-indigo-600/20'
                     : 'border-zinc-200 shadow-sm hover:border-indigo-200',
-                  locked && !selected && 'opacity-60',
+                  (locked || anualIndisponivel) && !selected && 'opacity-60',
                   podeTrocarPlano && !isPlanoAtual && 'opacity-100',
-                  locked ? 'cursor-default' : 'cursor-pointer',
+                  locked || anualIndisponivel ? 'cursor-default' : 'cursor-pointer',
                 )}
               >
                 {plano.destaque && !isPlanoAtual && (
@@ -543,10 +582,16 @@ export const AssinaturaPage: React.FC = () => {
                 </div>
 
                 <p className="mt-3">
-                  <span className="text-3xl font-black text-zinc-900">
-                    {formatPrice(plano.preco)}
-                  </span>
-                  <span className="text-sm text-zinc-500">/mês</span>
+                  {anualIndisponivel ? (
+                    <span className="text-sm text-zinc-500">Preço anual indisponível</span>
+                  ) : (
+                    <>
+                      <span className="text-3xl font-black text-zinc-900">
+                        {formatPrice(precoExibido)}
+                      </span>
+                      <span className="text-sm text-zinc-500">{sufixoCiclo(cicloExibicao)}</span>
+                    </>
+                  )}
                 </p>
 
                 <ul className="mt-5 space-y-2.5">
@@ -650,7 +695,7 @@ export const AssinaturaPage: React.FC = () => {
               <p>
                 <span className="line-through text-emerald-700/70">{formatPrice(cupomPreview.preco_original)}</span>{' '}
                 <span className="font-black text-lg">{formatPrice(cupomPreview.preco_final)}</span>
-                <span className="text-emerald-700">/mês</span>
+                <span className="text-emerald-700">{sufixoCiclo(selectedCycle)}</span>
               </p>
               <p className="text-xs text-emerald-700">
                 Desconto de {formatPrice(cupomPreview.desconto)}
@@ -829,11 +874,11 @@ export const AssinaturaPage: React.FC = () => {
               <dl className="space-y-3 text-sm">
                 <div className="flex justify-between gap-4">
                   <dt className="text-zinc-500">Plano atual</dt>
-                  <dd className="font-semibold text-zinc-900">{formatPrice(simulacao.preco_atual)}/mês</dd>
+                  <dd className="font-semibold text-zinc-900">{formatPrice(simulacao.preco_atual)}{sufixoCiclo(cicloVigente)}</dd>
                 </div>
                 <div className="flex justify-between gap-4">
                   <dt className="text-zinc-500">Novo plano</dt>
-                  <dd className="font-semibold text-zinc-900">{formatPrice(simulacao.preco_novo)}/mês</dd>
+                  <dd className="font-semibold text-zinc-900">{formatPrice(simulacao.preco_novo)}{sufixoCiclo(cicloVigente)}</dd>
                 </div>
                 <div className="flex justify-between gap-4 border-t border-zinc-100 pt-3">
                   <dt className="text-zinc-500">

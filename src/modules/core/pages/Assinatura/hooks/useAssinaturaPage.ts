@@ -18,6 +18,7 @@ import {
   validarCupomAssinatura,
   type AssinaturaAtual,
   type AssinaturaCobranca,
+  type CicloAssinatura,
   type CupomPreview,
   type MetodoPagamentoAssinatura,
   type PagamentoAssinatura,
@@ -71,6 +72,7 @@ export function useAssinaturaPage() {
   const [isSavingPix, setIsSavingPix] = useState(false)
   const [selectedPlanoId, setSelectedPlanoId] = useState<number | null>(null)
   const [selectedMethod, setSelectedMethod] = useState<MetodoPagamentoAssinatura>('pix')
+  const [selectedCycle, setSelectedCycle] = useState<CicloAssinatura>('MONTHLY')
   const [pixKey, setPixKey] = useState('')
   const [pixKeyType, setPixKeyType] = useState<'CPF' | 'CNPJ' | 'EMAIL' | 'PHONE' | 'EVP'>('CNPJ')
   const [error, setError] = useState<string | null>(null)
@@ -85,6 +87,7 @@ export function useAssinaturaPage() {
   const [cupomErro, setCupomErro] = useState<string | null>(null)
   const [isValidandoCupom, setIsValidandoCupom] = useState(false)
   const cupomPlanoRef = useRef<number | null>(null)
+  const cupomCycleRef = useRef<CicloAssinatura>('MONTHLY')
   const pollRef = useRef<number | null>(null)
 
   const stopPolling = useCallback(() => {
@@ -231,8 +234,9 @@ export function useAssinaturaPage() {
     setIsValidandoCupom(true)
     setCupomErro(null)
     try {
-      const preview = await validarCupomAssinatura(codigo, selectedPlanoId)
+      const preview = await validarCupomAssinatura(codigo, selectedPlanoId, selectedCycle)
       cupomPlanoRef.current = selectedPlanoId
+      cupomCycleRef.current = selectedCycle
       setCupomPreview(preview)
       setCupomAplicado(preview.codigo)
       setCupomCodigo(preview.codigo)
@@ -244,23 +248,31 @@ export function useAssinaturaPage() {
     } finally {
       setIsValidandoCupom(false)
     }
-  }, [cupomCodigo, selectedPlanoId])
+  }, [cupomCodigo, selectedPlanoId, selectedCycle])
 
-  // Ao trocar de plano, recalcula o desconto do cupom já aplicado.
+  // Ao trocar de plano ou ciclo, recalcula o desconto do cupom já aplicado.
   useEffect(() => {
-    if (!cupomAplicado || !selectedPlanoId || cupomPlanoRef.current === selectedPlanoId) return
+    if (
+      !cupomAplicado ||
+      !selectedPlanoId ||
+      (cupomPlanoRef.current === selectedPlanoId && cupomCycleRef.current === selectedCycle)
+    ) {
+      return
+    }
 
     let cancelado = false
-    validarCupomAssinatura(cupomAplicado, selectedPlanoId)
+    validarCupomAssinatura(cupomAplicado, selectedPlanoId, selectedCycle)
       .then((preview) => {
         if (cancelado) return
         cupomPlanoRef.current = selectedPlanoId
+        cupomCycleRef.current = selectedCycle
         setCupomPreview(preview)
         setCupomErro(null)
       })
       .catch((err) => {
         if (cancelado) return
         cupomPlanoRef.current = selectedPlanoId
+        cupomCycleRef.current = selectedCycle
         setCupomPreview(null)
         setCupomErro(extractError(err, 'Cupom inválido para este plano.'))
       })
@@ -268,7 +280,7 @@ export function useAssinaturaPage() {
     return () => {
       cancelado = true
     }
-  }, [cupomAplicado, selectedPlanoId])
+  }, [cupomAplicado, selectedPlanoId, selectedCycle])
 
   const submitCheckout = useCallback(async () => {
     if (!selectedPlanoId) return
@@ -296,6 +308,7 @@ export function useAssinaturaPage() {
         const created = await checkoutAssinatura({
           id_plano_assinatura: selectedPlanoId,
           method: selectedMethod,
+          cycle: selectedCycle,
           cupom: cupomPreview?.codigo,
         })
         limparCupom()
@@ -327,7 +340,7 @@ export function useAssinaturaPage() {
     } finally {
       setIsSubmitting(false)
     }
-  }, [atual?.billing_disponivel, atual?.assinatura_status, atual?.plano?.id, selectedMethod, selectedPlanoId, startPolling, cupomCodigo, cupomPreview, limparCupom])
+  }, [atual?.billing_disponivel, atual?.assinatura_status, atual?.plano?.id, selectedMethod, selectedCycle, selectedPlanoId, startPolling, cupomCodigo, cupomPreview, limparCupom])
 
   const cancelar = useCallback(async () => {
     setIsCanceling(true)
@@ -466,6 +479,8 @@ export function useAssinaturaPage() {
     setSelectedPlanoId,
     selectedMethod,
     setSelectedMethod,
+    selectedCycle,
+    setSelectedCycle,
     cupomCodigo,
     setCupomCodigo,
     cupomPreview,

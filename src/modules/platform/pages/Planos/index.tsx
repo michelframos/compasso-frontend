@@ -111,6 +111,7 @@ export function PlatformPlanosPage() {
                   <tr className="bg-zinc-50/50 border-b border-zinc-100">
                     <th className="px-6 py-4 text-[12px] font-bold text-zinc-500 uppercase">Plano</th>
                     <th className="px-6 py-4 text-[12px] font-bold text-zinc-500 uppercase">Preço/mês</th>
+                    <th className="px-6 py-4 text-[12px] font-bold text-zinc-500 uppercase">Preço/ano</th>
                     <th className="px-6 py-4 text-[12px] font-bold text-zinc-500 uppercase">Limite alunos</th>
                     <th className="px-6 py-4 text-[12px] font-bold text-zinc-500 uppercase">Status</th>
                     <th className="px-6 py-4 text-[12px] font-bold text-zinc-500 uppercase text-right">Ações</th>
@@ -124,6 +125,11 @@ export function PlatformPlanosPage() {
                         <p className="text-xs text-zinc-500">{plano.slug}</p>
                       </td>
                       <td className="px-6 py-4 text-sm text-zinc-700">{formatCurrency(plano.preco_mensal)}</td>
+                      <td className="px-6 py-4 text-sm text-zinc-700">
+                        {plano.preco_anual !== null && plano.preco_anual !== undefined
+                          ? formatCurrency(plano.preco_anual)
+                          : '—'}
+                      </td>
                       <td className="px-6 py-4 text-sm text-zinc-700">{plano.limite_alunos ?? '—'}</td>
                       <td className="px-6 py-4">
                         <Badge variant={plano.ativo ? 'default' : 'secondary'} className={plano.ativo ? 'bg-emerald-100 text-emerald-700' : ''}>
