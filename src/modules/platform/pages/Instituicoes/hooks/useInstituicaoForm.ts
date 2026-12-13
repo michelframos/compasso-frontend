@@ -7,7 +7,7 @@ import { createInstituicao, getInstituicao, updateInstituicao } from '../../../a
 import { getPlatformConfig } from '../../../api/platform'
 import { listPlanos } from '../../../api/planos'
 import type { PlanoAssinatura } from '../../../types'
-import { formatCnpj, getErrorMessage, unmaskCnpj } from '@/shared/lib/utils'
+import { formatCnpj, formatWhatsapp, getErrorMessage, unmaskCnpj, unmaskWhatsapp } from '@/shared/lib/utils'
 
 const idOpcional = z
   .union([z.string(), z.number(), z.null()])
@@ -26,6 +26,13 @@ const baseInstituicaoSchema = z.object({
     .string()
     .min(1, 'CNPJ é obrigatório')
     .refine((value) => unmaskCnpj(value).length === 14, 'CNPJ deve ter 14 caracteres'),
+  whatsapp: z
+    .string()
+    .min(1, 'Telefone é obrigatório')
+    .refine((value) => {
+      const digits = unmaskWhatsapp(value)
+      return digits.length >= 10 && digits.length <= 11
+    }, 'Informe um telefone com DDD'),
   rua: z.string().optional().default(''),
   numero: z.string().optional().default(''),
   bairro: z.string().optional().default(''),
@@ -96,6 +103,7 @@ export const useInstituicaoForm = (instituicaoId?: number, onSuccess?: () => voi
       nome_fantasia: '',
       razao_social: '',
       cnpj: '',
+      whatsapp: '',
       rua: '',
       numero: '',
       bairro: '',
@@ -150,6 +158,7 @@ export const useInstituicaoForm = (instituicaoId?: number, onSuccess?: () => voi
           nome_fantasia: inst.nome_fantasia,
           razao_social: inst.razao_social ?? '',
           cnpj: formatCnpj(inst.cnpj ?? ''),
+          whatsapp: formatWhatsapp(inst.whatsapp ?? ''),
           rua: inst.rua ?? '',
           numero: inst.numero ?? '',
           bairro: inst.bairro ?? '',
@@ -203,6 +212,7 @@ export const useInstituicaoForm = (instituicaoId?: number, onSuccess?: () => voi
         nome_fantasia: values.nome_fantasia,
         razao_social: values.razao_social || null,
         cnpj: unmaskCnpj(values.cnpj),
+        whatsapp: unmaskWhatsapp(values.whatsapp),
         rua: values.rua || null,
         numero: values.numero || null,
         bairro: values.bairro || null,

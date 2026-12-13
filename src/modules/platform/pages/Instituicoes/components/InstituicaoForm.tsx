@@ -5,7 +5,7 @@ import { Label } from '@/shared/components/ui/label'
 import { Button } from '@/shared/components/ui/button'
 import { Loader2 } from 'lucide-react'
 import api from '@/shared/lib/axios'
-import { formatCep, formatCnpj } from '@/shared/lib/utils'
+import { formatCep, formatCnpj, formatWhatsapp } from '@/shared/lib/utils'
 import type { EnderecoCep } from '@/modules/core/api/localidades'
 import { useBuscaCep } from '@/modules/core/hooks/useBuscaCep'
 import type { PlanoAssinatura } from '../../../types'
@@ -118,6 +118,18 @@ export function InstituicaoForm({
             />
             <p className="text-xs text-zinc-400">Usado pelos usuários da escola para fazer login.</p>
             {errors.cnpj && <p className="text-xs text-rose-500">{errors.cnpj.message}</p>}
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="whatsapp">Telefone *</Label>
+            <Input
+              id="whatsapp"
+              placeholder="(11) 99999-9999"
+              inputMode="tel"
+              {...register('whatsapp', {
+                onChange: (e) => setValue('whatsapp', formatWhatsapp(e.target.value), { shouldValidate: true }),
+              })}
+            />
+            {errors.whatsapp && <p className="text-xs text-rose-500">{errors.whatsapp.message}</p>}
           </div>
         </div>
       </section>

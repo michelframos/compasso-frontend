@@ -1,5 +1,11 @@
 import api from '@/shared/lib/axios'
-import type { InstituicaoFormData, PaginatedResponse, PlatformInstituicao, PlatformInstituicaoUsuario } from '../types'
+import type {
+  InstituicaoFormData,
+  PaginatedResponse,
+  PlatformInstituicao,
+  PlatformInstituicaoFinanceiro,
+  PlatformInstituicaoUsuario,
+} from '../types'
 
 export interface ListInstituicoesParams {
   page?: number
@@ -24,6 +30,13 @@ export async function listInstituicoes(params: ListInstituicoesParams = {}) {
 
 export async function getInstituicao(id: number) {
   const { data } = await api.get<{ data: PlatformInstituicao }>(`/platform/instituicoes/${id}`)
+  return data.data
+}
+
+export async function getInstituicaoFinanceiro(id: number) {
+  const { data } = await api.get<{ data: PlatformInstituicaoFinanceiro }>(
+    `/platform/instituicoes/${id}/financeiro`,
+  )
   return data.data
 }
 

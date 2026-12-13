@@ -8,7 +8,7 @@ import { Badge } from '@/shared/components/ui/badge'
 import { ConfirmDeleteDialog } from '@/shared/components/ConfirmDeleteDialog'
 import { PaginationCustom } from '@/shared/components/ui/pagination-custom'
 import { toast } from 'sonner'
-import { getErrorMessage } from '@/shared/lib/utils'
+import { formatCnpj, formatWhatsapp, getErrorMessage } from '@/shared/lib/utils'
 import { usePlatformPermissao } from '@/shared/lib/platformPermissoes'
 import { useInstituicoes } from './hooks/useInstituicoes'
 import { ImpersonateUsuarioDialog } from './components/ImpersonateUsuarioDialog'
@@ -22,10 +22,19 @@ const STATUS_BADGE: Record<string, { label: string; className: string }> = {
   s: { label: 'Suspenso', className: 'bg-rose-100 text-rose-700' },
 }
 
-const formatTrialDate = (value: string | null) => {
+const ASSINATURA_STATUS_LABEL: Record<string, string> = {
+  trialing: 'Trial',
+  active: 'Ativa',
+  past_due: 'Em atraso',
+  canceled: 'Cancelada',
+}
+
+const formatDateShort = (value: string | null) => {
   if (!value) return '—'
   try {
-    return format(new Date(value), 'dd/MM/yyyy', { locale: ptBR })
+    // Datas só-dia (YYYY-MM-DD) sem timezone local drift
+    const iso = value.length <= 10 ? `${value}T12:00:00` : value
+    return format(new Date(iso), 'dd/MM/yyyy', { locale: ptBR })
   } catch {
     return value
   }
@@ -152,8 +161,11 @@ export function PlatformInstituicoesPage() {
                 <thead>
                   <tr className="bg-zinc-50/50 border-b border-zinc-100">
                     <th className="px-6 py-4 text-[12px] font-bold text-zinc-500 uppercase">Escola</th>
+                    <th className="px-6 py-4 text-[12px] font-bold text-zinc-500 uppercase">CNPJ</th>
+                    <th className="px-6 py-4 text-[12px] font-bold text-zinc-500 uppercase">E-mail</th>
+                    <th className="px-6 py-4 text-[12px] font-bold text-zinc-500 uppercase">Telefone</th>
                     <th className="px-6 py-4 text-[12px] font-bold text-zinc-500 uppercase">Plano</th>
-                    <th className="px-6 py-4 text-[12px] font-bold text-zinc-500 uppercase">Trial até</th>
+                    <th className="px-6 py-4 text-[12px] font-bold text-zinc-500 uppercase">Expira em</th>
                     <th className="px-6 py-4 text-[12px] font-bold text-zinc-500 uppercase">Status</th>
                     <th className="px-6 py-4 text-[12px] font-bold text-zinc-500 uppercase text-right">Ações</th>
                   </tr>
@@ -161,22 +173,39 @@ export function PlatformInstituicoesPage() {
                 <tbody className="divide-y divide-zinc-50">
                   {instituicoes.map((item: PlatformInstituicao) => {
                     const status = STATUS_BADGE[item.status] ?? STATUS_BADGE.a
+                    const assinaturaLabel = ASSINATURA_STATUS_LABEL[item.assinatura_status] ?? item.assinatura_status
                     return (
                       <tr key={item.id} className="hover:bg-zinc-50/50">
                         <td className="px-6 py-4">
                           <p className="text-sm font-bold text-zinc-900">{item.nome_fantasia}</p>
                           <p className="text-xs text-zinc-500">{item.slug}</p>
                         </td>
+                        <td className="px-6 py-4 text-sm text-zinc-700 whitespace-nowrap">
+                          {item.cnpj ? formatCnpj(item.cnpj) : '—'}
+                        </td>
+                        <td className="px-6 py-4 text-sm text-zinc-700">
+                          {item.email_contato || '—'}
+                        </td>
+                        <td className="px-6 py-4 text-sm text-zinc-700 whitespace-nowrap">
+                          {item.whatsapp ? formatWhatsapp(item.whatsapp) : '—'}
+                        </td>
                         <td className="px-6 py-4 text-sm text-zinc-700">{item.plano?.nome ?? '—'}</td>
                         <td className="px-6 py-4">
-                          <div className="flex items-center gap-2">
-                            <span className="text-sm text-zinc-700">{formatTrialDate(item.trial_ends_at)}</span>
-                            {!item.trial_usa_padrao && item.trial_ends_at && (
-                              <Badge variant="secondary" className="text-[10px] bg-amber-100 text-amber-700">Customizado</Badge>
-                            )}
-                            {item.trial_expirado && (
-                              <Badge variant="secondary" className="text-[10px] bg-rose-100 text-rose-700">Expirado</Badge>
-                            )}
+                          <div className="flex flex-col gap-1">
+                            <span className="text-sm text-zinc-700">
+                              {formatDateShort(item.assinatura_expira_em ?? item.trial_ends_at)}
+                            </span>
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <Badge variant="secondary" className="text-[10px] bg-zinc-100 text-zinc-600">
+                                {assinaturaLabel}
+                              </Badge>
+                              {item.em_trial && !item.trial_usa_padrao && (
+                                <Badge variant="secondary" className="text-[10px] bg-amber-100 text-amber-700">Customizado</Badge>
+                              )}
+                              {item.trial_expirado && item.assinatura_status === 'trialing' && (
+                                <Badge variant="secondary" className="text-[10px] bg-rose-100 text-rose-700">Expirado</Badge>
+                              )}
+                            </div>
                           </div>
                         </td>
                         <td className="px-6 py-4">

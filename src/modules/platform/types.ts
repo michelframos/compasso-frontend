@@ -1,3 +1,5 @@
+import type { AssinaturaCobranca, PagamentoAssinatura } from '@/modules/core/api/assinatura'
+
 export interface PaginationMeta {
   current_page: number
   last_page: number
@@ -41,12 +43,19 @@ export interface ModuloAppCatalogItem {
 export type InstituicaoStatus = 'a' | 'i' | 's'
 export type AssinaturaStatus = 'trialing' | 'active' | 'past_due' | 'canceled'
 
+export interface PlatformInstituicaoFinanceiro {
+  assinatura: AssinaturaCobranca | null
+  pagamentos: PagamentoAssinatura[]
+}
+
 export interface PlatformInstituicao {
   id: number
   slug: string
   nome_fantasia: string
   razao_social: string | null
   cnpj: string | null
+  email_contato: string | null
+  whatsapp: string | null
   rua: string | null
   numero: string | null
   bairro: string | null
@@ -60,6 +69,7 @@ export interface PlatformInstituicao {
   preco_assinatura_anual: number | null
   plano?: PlanoAssinatura | null
   trial_ends_at: string | null
+  assinatura_expira_em: string | null
   trial_usa_padrao: boolean
   assinatura_inicia_em: string | null
   assinatura_status: AssinaturaStatus
@@ -186,6 +196,7 @@ export interface InstituicaoFormData {
   nome_fantasia: string
   razao_social: string
   cnpj: string
+  whatsapp: string
   rua: string
   numero: string
   bairro: string
