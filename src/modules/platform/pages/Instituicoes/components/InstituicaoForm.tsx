@@ -5,7 +5,7 @@ import { Label } from '@/shared/components/ui/label'
 import { Button } from '@/shared/components/ui/button'
 import { Loader2 } from 'lucide-react'
 import api from '@/shared/lib/axios'
-import { formatCep, formatCnpj } from '@/shared/lib/utils'
+import { formatCep, formatCnpj, formatWhatsapp } from '@/shared/lib/utils'
 import type { EnderecoCep } from '@/modules/core/api/localidades'
 import { useBuscaCep } from '@/modules/core/hooks/useBuscaCep'
 import type { PlanoAssinatura } from '../../../types'
@@ -119,6 +119,18 @@ export function InstituicaoForm({
             <p className="text-xs text-zinc-400">Usado pelos usuários da escola para fazer login.</p>
             {errors.cnpj && <p className="text-xs text-rose-500">{errors.cnpj.message}</p>}
           </div>
+          <div className="space-y-2">
+            <Label htmlFor="whatsapp">Telefone *</Label>
+            <Input
+              id="whatsapp"
+              placeholder="(11) 99999-9999"
+              inputMode="tel"
+              {...register('whatsapp', {
+                onChange: (e) => setValue('whatsapp', formatWhatsapp(e.target.value), { shouldValidate: true }),
+              })}
+            />
+            {errors.whatsapp && <p className="text-xs text-rose-500">{errors.whatsapp.message}</p>}
+          </div>
         </div>
       </section>
 
@@ -210,6 +222,32 @@ export function InstituicaoForm({
                 <option key={p.id} value={p.id}>{p.nome}</option>
               ))}
             </select>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="preco_assinatura">Valor mensal (R$)</Label>
+            <Input
+              id="preco_assinatura"
+              type="number"
+              step="0.01"
+              min="0"
+              placeholder="Opcional"
+              {...register('preco_assinatura')}
+            />
+            <p className="text-xs text-zinc-400">Se preenchido, substitui o preço mensal do plano.</p>
+            {errors.preco_assinatura && <p className="text-xs text-rose-500">{errors.preco_assinatura.message}</p>}
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="preco_assinatura_anual">Valor anual (R$)</Label>
+            <Input
+              id="preco_assinatura_anual"
+              type="number"
+              step="0.01"
+              min="0"
+              placeholder="Opcional"
+              {...register('preco_assinatura_anual')}
+            />
+            <p className="text-xs text-zinc-400">Se preenchido, substitui o preço anual do plano.</p>
+            {errors.preco_assinatura_anual && <p className="text-xs text-rose-500">{errors.preco_assinatura_anual.message}</p>}
           </div>
           <div className="space-y-2">
             <Label htmlFor="status">Status administrativo</Label>

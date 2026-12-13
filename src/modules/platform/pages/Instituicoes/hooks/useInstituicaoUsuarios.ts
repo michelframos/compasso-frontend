@@ -3,7 +3,11 @@ import { listInstituicaoUsuarios } from '../../../api/instituicoes'
 import type { PaginationMeta, PlatformInstituicaoUsuario } from '../../../types'
 import { getErrorMessage } from '@/shared/lib/utils'
 
-export const useInstituicaoUsuarios = (instituicaoId?: number) => {
+export const useInstituicaoUsuarios = (
+  instituicaoId?: number,
+  options?: { role?: string },
+) => {
+  const role = options?.role
   const [usuarios, setUsuarios] = useState<PlatformInstituicaoUsuario[]>([])
   const [pagination, setPagination] = useState<PaginationMeta | null>(null)
   const [isLoading, setIsLoading] = useState(false)
@@ -20,6 +24,7 @@ export const useInstituicaoUsuarios = (instituicaoId?: number) => {
         page,
         per_page: 15,
         search,
+        role,
       })
       setUsuarios(response.data)
       setPagination(response.meta)
@@ -28,7 +33,7 @@ export const useInstituicaoUsuarios = (instituicaoId?: number) => {
     } finally {
       setIsLoading(false)
     }
-  }, [instituicaoId])
+  }, [instituicaoId, role])
 
   useEffect(() => {
     const timer = setTimeout(() => {

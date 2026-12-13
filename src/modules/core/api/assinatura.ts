@@ -2,6 +2,7 @@ import api from '@/shared/lib/axios'
 import type { AuthResponse } from '@/modules/core/types'
 
 export type MetodoPagamentoAssinatura = 'pix' | 'credit_card' | 'boleto'
+export type CicloAssinatura = 'MONTHLY' | 'YEARLY'
 
 export interface PlanoAssinatura {
   id: number
@@ -9,6 +10,7 @@ export interface PlanoAssinatura {
   nome: string
   descricao?: string | null
   preco: number
+  preco_anual?: number | null
   limite_alunos: number | null
   features: string[]
   destaque: boolean
@@ -96,6 +98,8 @@ export interface AssinaturaAtual {
     slug: string
     nome: string
     preco: number
+    preco_mensal?: number
+    preco_anual?: number | null
     limite_alunos: number | null
   } | null
   cobranca?: AssinaturaCobranca | null
@@ -122,10 +126,15 @@ export async function getSolicitacaoAtual() {
   return data.data ?? null
 }
 
-export async function validarCupomAssinatura(codigo: string, idPlano: number) {
+export async function validarCupomAssinatura(
+  codigo: string,
+  idPlano: number,
+  cycle: CicloAssinatura = 'MONTHLY',
+) {
   const { data } = await api.post<{ data: CupomPreview }>('/assinatura/cupom/validar', {
     codigo,
     id_plano_assinatura: idPlano,
+    cycle,
   })
   return data.data
 }
@@ -169,6 +178,7 @@ export async function upgradeRegularizacao() {
 export async function checkoutAssinatura(payload: {
   id_plano_assinatura: number
   method: MetodoPagamentoAssinatura
+  cycle: CicloAssinatura
   cupom?: string
 }) {
   const { data } = await api.post<{ data: AssinaturaCobranca }>('/assinatura/checkout', payload)

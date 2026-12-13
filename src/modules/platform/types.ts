@@ -1,3 +1,5 @@
+import type { AssinaturaCobranca, PagamentoAssinatura } from '@/modules/core/api/assinatura'
+
 export interface PaginationMeta {
   current_page: number
   last_page: number
@@ -22,6 +24,7 @@ export interface PlanoAssinatura {
   nome: string
   descricao: string | null
   preco_mensal: string | number
+  preco_anual: string | number | null
   limite_alunos: number | null
   modulos: string[]
   ativo: boolean
@@ -40,12 +43,19 @@ export interface ModuloAppCatalogItem {
 export type InstituicaoStatus = 'a' | 'i' | 's'
 export type AssinaturaStatus = 'trialing' | 'active' | 'past_due' | 'canceled'
 
+export interface PlatformInstituicaoFinanceiro {
+  assinatura: AssinaturaCobranca | null
+  pagamentos: PagamentoAssinatura[]
+}
+
 export interface PlatformInstituicao {
   id: number
   slug: string
   nome_fantasia: string
   razao_social: string | null
   cnpj: string | null
+  email_contato: string | null
+  whatsapp: string | null
   rua: string | null
   numero: string | null
   bairro: string | null
@@ -55,8 +65,11 @@ export interface PlatformInstituicao {
   id_cidade: number | null
   status: InstituicaoStatus
   id_plano_assinatura: number | null
+  preco_assinatura: number | null
+  preco_assinatura_anual: number | null
   plano?: PlanoAssinatura | null
   trial_ends_at: string | null
+  assinatura_expira_em: string | null
   trial_usa_padrao: boolean
   assinatura_inicia_em: string | null
   assinatura_status: AssinaturaStatus
@@ -78,6 +91,7 @@ export interface PlanoFormData {
   nome: string
   descricao: string | null
   preco_mensal: number
+  preco_anual: number | null
   limite_alunos: number | null
   modulos: string[]
   ativo: boolean
@@ -182,6 +196,7 @@ export interface InstituicaoFormData {
   nome_fantasia: string
   razao_social: string
   cnpj: string
+  whatsapp: string
   rua: string
   numero: string
   bairro: string
@@ -191,6 +206,8 @@ export interface InstituicaoFormData {
   id_cidade: number | null
   status: InstituicaoStatus
   id_plano_assinatura: number | null
+  preco_assinatura: number | null
+  preco_assinatura_anual: number | null
   assinatura_status: AssinaturaStatus
   assinatura_inicia_em: string
   trial_mode: 'padrao' | 'dias' | 'data'

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Building2, Edit, Eye, Plus, Search, Trash2 } from 'lucide-react'
+import { Building2, Edit, Eye, LogIn, Plus, Search, Trash2 } from 'lucide-react'
 import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
 import { Card, CardContent } from '@/shared/components/ui/card'
@@ -8,9 +8,10 @@ import { Badge } from '@/shared/components/ui/badge'
 import { ConfirmDeleteDialog } from '@/shared/components/ConfirmDeleteDialog'
 import { PaginationCustom } from '@/shared/components/ui/pagination-custom'
 import { toast } from 'sonner'
-import { getErrorMessage } from '@/shared/lib/utils'
+import { formatCnpj, formatWhatsapp, getErrorMessage } from '@/shared/lib/utils'
 import { usePlatformPermissao } from '@/shared/lib/platformPermissoes'
 import { useInstituicoes } from './hooks/useInstituicoes'
+import { ImpersonateUsuarioDialog } from './components/ImpersonateUsuarioDialog'
 import type { PlatformInstituicao } from '../../../types'
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
@@ -21,10 +22,19 @@ const STATUS_BADGE: Record<string, { label: string; className: string }> = {
   s: { label: 'Suspenso', className: 'bg-rose-100 text-rose-700' },
 }
 
-const formatTrialDate = (value: string | null) => {
+const ASSINATURA_STATUS_LABEL: Record<string, string> = {
+  trialing: 'Trial',
+  active: 'Ativa',
+  past_due: 'Em atraso',
+  canceled: 'Cancelada',
+}
+
+const formatDateShort = (value: string | null) => {
   if (!value) return '—'
   try {
-    return format(new Date(value), 'dd/MM/yyyy', { locale: ptBR })
+    // Datas só-dia (YYYY-MM-DD) sem timezone local drift
+    const iso = value.length <= 10 ? `${value}T12:00:00` : value
+    return format(new Date(iso), 'dd/MM/yyyy', { locale: ptBR })
   } catch {
     return value
   }
@@ -51,6 +61,7 @@ export function PlatformInstituicoesPage() {
   } = useInstituicoes()
   const { podeCriar, podeEditar, podeExcluir } = usePlatformPermissao('instituicoes')
   const [deletingId, setDeletingId] = useState<number | null>(null)
+  const [impersonateInstituicao, setImpersonateInstituicao] = useState<PlatformInstituicao | null>(null)
 
   const handleDeleteConfirm = async () => {
     if (!deletingId) return
@@ -150,8 +161,11 @@ export function PlatformInstituicoesPage() {
                 <thead>
                   <tr className="bg-zinc-50/50 border-b border-zinc-100">
                     <th className="px-6 py-4 text-[12px] font-bold text-zinc-500 uppercase">Escola</th>
+                    <th className="px-6 py-4 text-[12px] font-bold text-zinc-500 uppercase">CNPJ</th>
+                    <th className="px-6 py-4 text-[12px] font-bold text-zinc-500 uppercase">E-mail</th>
+                    <th className="px-6 py-4 text-[12px] font-bold text-zinc-500 uppercase">Telefone</th>
                     <th className="px-6 py-4 text-[12px] font-bold text-zinc-500 uppercase">Plano</th>
-                    <th className="px-6 py-4 text-[12px] font-bold text-zinc-500 uppercase">Trial até</th>
+                    <th className="px-6 py-4 text-[12px] font-bold text-zinc-500 uppercase">Expira em</th>
                     <th className="px-6 py-4 text-[12px] font-bold text-zinc-500 uppercase">Status</th>
                     <th className="px-6 py-4 text-[12px] font-bold text-zinc-500 uppercase text-right">Ações</th>
                   </tr>
@@ -159,22 +173,39 @@ export function PlatformInstituicoesPage() {
                 <tbody className="divide-y divide-zinc-50">
                   {instituicoes.map((item: PlatformInstituicao) => {
                     const status = STATUS_BADGE[item.status] ?? STATUS_BADGE.a
+                    const assinaturaLabel = ASSINATURA_STATUS_LABEL[item.assinatura_status] ?? item.assinatura_status
                     return (
                       <tr key={item.id} className="hover:bg-zinc-50/50">
                         <td className="px-6 py-4">
                           <p className="text-sm font-bold text-zinc-900">{item.nome_fantasia}</p>
                           <p className="text-xs text-zinc-500">{item.slug}</p>
                         </td>
+                        <td className="px-6 py-4 text-sm text-zinc-700 whitespace-nowrap">
+                          {item.cnpj ? formatCnpj(item.cnpj) : '—'}
+                        </td>
+                        <td className="px-6 py-4 text-sm text-zinc-700">
+                          {item.email_contato || '—'}
+                        </td>
+                        <td className="px-6 py-4 text-sm text-zinc-700 whitespace-nowrap">
+                          {item.whatsapp ? formatWhatsapp(item.whatsapp) : '—'}
+                        </td>
                         <td className="px-6 py-4 text-sm text-zinc-700">{item.plano?.nome ?? '—'}</td>
                         <td className="px-6 py-4">
-                          <div className="flex items-center gap-2">
-                            <span className="text-sm text-zinc-700">{formatTrialDate(item.trial_ends_at)}</span>
-                            {!item.trial_usa_padrao && item.trial_ends_at && (
-                              <Badge variant="secondary" className="text-[10px] bg-amber-100 text-amber-700">Customizado</Badge>
-                            )}
-                            {item.trial_expirado && (
-                              <Badge variant="secondary" className="text-[10px] bg-rose-100 text-rose-700">Expirado</Badge>
-                            )}
+                          <div className="flex flex-col gap-1">
+                            <span className="text-sm text-zinc-700">
+                              {formatDateShort(item.assinatura_expira_em ?? item.trial_ends_at)}
+                            </span>
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <Badge variant="secondary" className="text-[10px] bg-zinc-100 text-zinc-600">
+                                {assinaturaLabel}
+                              </Badge>
+                              {item.em_trial && !item.trial_usa_padrao && (
+                                <Badge variant="secondary" className="text-[10px] bg-amber-100 text-amber-700">Customizado</Badge>
+                              )}
+                              {item.trial_expirado && item.assinatura_status === 'trialing' && (
+                                <Badge variant="secondary" className="text-[10px] bg-rose-100 text-rose-700">Expirado</Badge>
+                              )}
+                            </div>
                           </div>
                         </td>
                         <td className="px-6 py-4">
@@ -185,6 +216,17 @@ export function PlatformInstituicoesPage() {
                             <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" onClick={() => navigate(`/platform/instituicoes/${item.id}`)} title="Ver detalhes">
                               <Eye className="w-4 h-4" />
                             </Button>
+                            {podeEditar && (
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8 rounded-full text-indigo-600"
+                                onClick={() => setImpersonateInstituicao(item)}
+                                title="Entrar como"
+                              >
+                                <LogIn className="w-4 h-4" />
+                              </Button>
+                            )}
                             {podeEditar && (
                               <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" onClick={() => navigate(`/platform/instituicoes/${item.id}/editar`)}>
                                 <Edit className="w-4 h-4" />
@@ -222,6 +264,13 @@ export function PlatformInstituicoesPage() {
         description="Esta ação não pode ser desfeita. A escola será removida do sistema."
         confirmLabel="Excluir"
         onConfirm={handleDeleteConfirm}
+      />
+
+      <ImpersonateUsuarioDialog
+        key={impersonateInstituicao?.id ?? 'closed'}
+        instituicao={impersonateInstituicao}
+        open={!!impersonateInstituicao}
+        onOpenChange={(open) => !open && setImpersonateInstituicao(null)}
       />
     </div>
   )

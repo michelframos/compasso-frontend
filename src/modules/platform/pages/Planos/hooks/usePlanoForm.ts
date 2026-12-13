@@ -13,6 +13,10 @@ const planoSchema = z.object({
   nome: z.string().min(1, 'Nome é obrigatório').max(255),
   descricao: z.string().optional().default(''),
   preco_mensal: z.coerce.number().min(0, 'Preço deve ser positivo'),
+  preco_anual: z
+    .union([z.coerce.number().min(0), z.literal(''), z.null()])
+    .optional()
+    .transform((v) => (v === '' || v === null || v === undefined ? null : Number(v))),
   limite_alunos: z.union([z.coerce.number().int().min(1), z.literal(''), z.null()]).optional().transform((v) => (v === '' || v === null || v === undefined ? null : Number(v))),
   modulos: z.array(z.string()).default([]),
   ativo: z.boolean().default(true),
@@ -32,6 +36,7 @@ export const usePlanoForm = (planoId?: number, onSuccess?: () => void) => {
       nome: '',
       descricao: '',
       preco_mensal: 0,
+      preco_anual: null,
       limite_alunos: null,
       modulos: [],
       ativo: true,
@@ -56,6 +61,9 @@ export const usePlanoForm = (planoId?: number, onSuccess?: () => void) => {
           nome: plano.nome,
           descricao: plano.descricao ?? '',
           preco_mensal: Number(plano.preco_mensal),
+          preco_anual: plano.preco_anual !== null && plano.preco_anual !== undefined
+            ? Number(plano.preco_anual)
+            : null,
           limite_alunos: plano.limite_alunos,
           modulos: plano.modulos ?? [],
           ativo: plano.ativo,
@@ -78,6 +86,7 @@ export const usePlanoForm = (planoId?: number, onSuccess?: () => void) => {
         nome: values.nome,
         descricao: values.descricao || null,
         preco_mensal: values.preco_mensal,
+        preco_anual: values.preco_anual,
         limite_alunos: values.limite_alunos,
         modulos: values.modulos,
         ativo: values.ativo,

@@ -89,16 +89,35 @@ export function PlatformConfiguracoesPage() {
 
         <div className="p-6 space-y-6">
           {aba === 'gratuidade' ? (
-            <div className="max-w-sm space-y-2">
-              <Label htmlFor="default_trial_days">Dias de gratuidade para novas escolas *</Label>
-              <Input id="default_trial_days" type="number" min={1} max={3650} {...register('default_trial_days', { valueAsNumber: true })} />
-              {errors.default_trial_days && (
-                <p className="text-xs text-rose-500">{errors.default_trial_days.message}</p>
-              )}
-              <p className="text-xs text-zinc-500">
-                Aplicado às contas criadas pela tela de login, pelo site e às escolas cadastradas aqui com a opção
-                &quot;usar padrão&quot;. Escolas existentes não são alteradas.
-              </p>
+            <div className="max-w-lg space-y-6">
+              <div className="max-w-sm space-y-2">
+                <Label htmlFor="default_trial_days">Dias de gratuidade para novas escolas *</Label>
+                <Input id="default_trial_days" type="number" min={1} max={3650} {...register('default_trial_days', { valueAsNumber: true })} />
+                {errors.default_trial_days && (
+                  <p className="text-xs text-rose-500">{errors.default_trial_days.message}</p>
+                )}
+                <p className="text-xs text-zinc-500">
+                  Aplicado às contas criadas pela tela de login, pelo site e às escolas cadastradas aqui com a opção
+                  &quot;usar padrão&quot;. Escolas existentes não são alteradas.
+                </p>
+              </div>
+              <div className="max-w-sm space-y-2">
+                <Label htmlFor="max_alunos_sem_plano_pago">Máximo de alunos sem plano pago *</Label>
+                <Input
+                  id="max_alunos_sem_plano_pago"
+                  type="number"
+                  min={1}
+                  max={100000}
+                  {...register('max_alunos_sem_plano_pago', { valueAsNumber: true })}
+                />
+                {errors.max_alunos_sem_plano_pago && (
+                  <p className="text-xs text-rose-500">{errors.max_alunos_sem_plano_pago.message}</p>
+                )}
+                <p className="text-xs text-zinc-500">
+                  A assinatura paga só é exigida quando os dias de gratuidade e este número de alunos forem atingidos.
+                  Até lá, ao chegar neste limite, novos cadastros de alunos ficam bloqueados.
+                </p>
+              </div>
             </div>
           ) : aba === 'email' ? (
             <div className="space-y-5">

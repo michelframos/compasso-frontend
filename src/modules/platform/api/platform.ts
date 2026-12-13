@@ -35,6 +35,7 @@ export async function stopImpersonation() {
 
 export interface PlatformConfiguracoes {
   default_trial_days: number
+  max_alunos_sem_plano_pago: number
   email_cadastro_assunto: string
   email_cadastro_corpo: string
   billing_gateway_url: string | null
@@ -47,6 +48,7 @@ export interface PlatformConfiguracoes {
 
 export type PlatformConfiguracoesPayload = Partial<{
   default_trial_days: number
+  max_alunos_sem_plano_pago: number
   email_cadastro_assunto: string
   email_cadastro_corpo: string
   billing_gateway_url: string | null

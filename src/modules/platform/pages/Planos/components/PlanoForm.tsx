@@ -50,6 +50,13 @@ export function PlanoForm({ form, isSubmitting, onSubmit, onCancel, modulosCatal
         </div>
 
         <div className="space-y-2">
+          <Label htmlFor="preco_anual">Preço anual (R$)</Label>
+          <Input id="preco_anual" type="number" step="0.01" min="0" placeholder="Opcional" {...register('preco_anual')} />
+          <p className="text-xs text-zinc-400">Se preenchido, habilita cobrança no ciclo anual.</p>
+          {errors.preco_anual && <p className="text-xs text-rose-500">{errors.preco_anual.message}</p>}
+        </div>
+
+        <div className="space-y-2">
           <Label htmlFor="limite_alunos">Limite de alunos</Label>
           <Input id="limite_alunos" type="number" min="1" {...register('limite_alunos')} placeholder="Opcional — vazio = ilimitado" />
           {errors.limite_alunos && <p className="text-xs text-rose-500">{errors.limite_alunos.message}</p>}
