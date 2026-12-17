@@ -13,6 +13,7 @@ export interface Lead {
   telefone: string | null;
   status: 'novo' | 'contatado' | 'matriculado' | 'perdido';
   observacoes: string | null;
+  data_aula_experimental: string | null;
   created_at: string;
 }
 
@@ -119,6 +120,7 @@ export const useLeads = () => {
           telefone: editingLead.telefone || '',
           status: editingLead.status,
           observacoes: editingLead.observacoes || '',
+          data_aula_experimental: editingLead.data_aula_experimental || '',
         });
       } else {
         form.reset({
@@ -127,6 +129,7 @@ export const useLeads = () => {
           telefone: '',
           status: 'novo',
           observacoes: '',
+          data_aula_experimental: '',
         });
       }
     }

@@ -1,6 +1,7 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { AlertTriangle, Loader2, Users } from 'lucide-react'
 import { CustomModalGlobal } from '@/shared/components/CustomModalGlobal'
+import { ConfirmarEnvioWhatsappDialog } from '@/shared/components/ConfirmarEnvioWhatsappDialog'
 import { Checkbox } from '@/shared/components/ui/checkbox'
 import { Input } from '@/shared/components/ui/input'
 import { Label } from '@/shared/components/ui/label'
@@ -58,12 +59,19 @@ export const NovoAvisoDialog: React.FC<NovoAvisoDialogProps> = ({ aberto, api, f
   const alternarCanal = (canal: CanalAviso) =>
     setValue('canais', canais.includes(canal) ? canais.filter((c) => c !== canal) : [...canais, canal], atualizar)
 
+  const [confirmandoWhatsapp, setConfirmandoWhatsapp] = useState(false)
+  const solicitarEnvio = canais.includes('whatsapp') ? form.handleSubmit(() => setConfirmandoWhatsapp(true)) : enviar
+  const confirmarEnvio = async () => {
+    await enviar()
+    setConfirmandoWhatsapp(false)
+  }
+
   return (
     <CustomModalGlobal
       open={aberto}
       close={(open: boolean) => !open && !isSaving && onFechar()}
       onClose={onFechar}
-      onConfirm={enviar}
+      onConfirm={solicitarEnvio}
       isLoading={isSaving}
       firsChunkTitle="Novo"
       secondChunkTitle="aviso"
@@ -76,7 +84,7 @@ export const NovoAvisoDialog: React.FC<NovoAvisoDialogProps> = ({ aberto, api, f
       <form
         onSubmit={(e) => {
           e.preventDefault()
-          enviar()
+          solicitarEnvio()
         }}
         className="flex-1 overflow-y-auto px-6 sm:px-8 py-6 space-y-5"
       >
@@ -174,7 +182,7 @@ export const NovoAvisoDialog: React.FC<NovoAvisoDialogProps> = ({ aberto, api, f
             })}
           </div>
           {opcoes && !opcoes.canais.whatsapp && (
-            <p className="text-[11px] text-zinc-500 ml-1">O WhatsApp da escola não está conectado (Configurações → WhatsApp).</p>
+            <p className="text-[11px] text-zinc-500 ml-1">O envio por WhatsApp não está disponível: o WhatsApp da escola está desconectado ou os avisos de turma por WhatsApp estão desativados (Central de Notificações).</p>
           )}
           {errors.canais && <p className={ERRO}>{errors.canais.message}</p>}
         </div>
@@ -205,6 +213,26 @@ export const NovoAvisoDialog: React.FC<NovoAvisoDialogProps> = ({ aberto, api, f
 
         <button type="submit" className="hidden" aria-hidden tabIndex={-1} />
       </form>
+
+      <ConfirmarEnvioWhatsappDialog
+        open={confirmandoWhatsapp}
+        onOpenChange={setConfirmandoWhatsapp}
+        enviando={isSaving}
+        descricao="O aviso será enviado imediatamente e não poderá ser cancelado depois."
+        resumo={
+          previa ? (
+            <>
+              <p className="font-bold">
+                {previa.mensagens} mensagem(ns) para {previa.alunos} aluno(s)
+              </p>
+              <p className="text-xs mt-0.5">
+                {(Object.keys(previa.por_canal) as CanalAviso[]).map((canal) => `${CANAL_AVISO[canal]}: ${previa.por_canal[canal]}`).join(' · ')}
+              </p>
+            </>
+          ) : undefined
+        }
+        onConfirmar={confirmarEnvio}
+      />
     </CustomModalGlobal>
   )
 }

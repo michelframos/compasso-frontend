@@ -9,6 +9,7 @@ const leadSchema = z.object({
   telefone: z.string().max(20).nullable().or(z.literal('')),
   status: z.enum(['novo', 'contatado', 'matriculado', 'perdido']),
   observacoes: z.string().nullable().or(z.literal('')),
+  data_aula_experimental: z.string().nullable().or(z.literal('')),
 });
 
 export type LeadFormValues = z.infer<typeof leadSchema>;
@@ -22,6 +23,7 @@ export const useLeadForm = (onSubmit: (data: LeadFormValues) => Promise<boolean>
       telefone: initialData?.telefone || '',
       status: initialData?.status || 'novo',
       observacoes: initialData?.observacoes || '',
+      data_aula_experimental: initialData?.data_aula_experimental || '',
     },
   });
 

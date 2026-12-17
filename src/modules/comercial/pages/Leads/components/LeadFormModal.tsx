@@ -63,22 +63,34 @@ export const LeadFormModal: React.FC<LeadFormModalProps> = ({ form }) => {
           </div>
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="status" className="text-zinc-700 font-bold">Status</Label>
-          <Select
-            value={statusValue}
-            onValueChange={(value: LeadFormValues['status']) => setValue('status', value)}
-          >
-            <SelectTrigger className="h-11 rounded-xl bg-zinc-50 border-zinc-200 focus:bg-white transition-all">
-              <SelectValue placeholder="Selecione o status" />
-            </SelectTrigger>
-            <SelectContent className="rounded-[20px] border-zinc-100 shadow-xl">
-              <SelectItem value="novo" className="rounded-lg">Novo</SelectItem>
-              <SelectItem value="contatado" className="rounded-lg">Contatado</SelectItem>
-              <SelectItem value="matriculado" className="rounded-lg">Matriculado</SelectItem>
-              <SelectItem value="perdido" className="rounded-lg">Perdido</SelectItem>
-            </SelectContent>
-          </Select>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <Label htmlFor="status" className="text-zinc-700 font-bold">Status</Label>
+            <Select
+              value={statusValue}
+              onValueChange={(value: LeadFormValues['status']) => setValue('status', value)}
+            >
+              <SelectTrigger className="h-11 rounded-xl bg-zinc-50 border-zinc-200 focus:bg-white transition-all">
+                <SelectValue placeholder="Selecione o status" />
+              </SelectTrigger>
+              <SelectContent className="rounded-[20px] border-zinc-100 shadow-xl">
+                <SelectItem value="novo" className="rounded-lg">Novo</SelectItem>
+                <SelectItem value="contatado" className="rounded-lg">Contatado</SelectItem>
+                <SelectItem value="matriculado" className="rounded-lg">Matriculado</SelectItem>
+                <SelectItem value="perdido" className="rounded-lg">Perdido</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="data_aula_experimental" className="text-zinc-700 font-bold">Aula experimental</Label>
+            <Input
+              id="data_aula_experimental"
+              type="date"
+              {...register('data_aula_experimental')}
+              className="h-11 rounded-xl bg-zinc-50 border-zinc-200 focus:bg-white transition-all"
+            />
+          </div>
         </div>
 
         <div className="space-y-2">

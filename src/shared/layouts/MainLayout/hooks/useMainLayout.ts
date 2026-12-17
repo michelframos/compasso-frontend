@@ -34,6 +34,7 @@ import {
   Percent,
   LayoutTemplate,
   BarChart3,
+  Bell,
 } from 'lucide-react'
 import {
   isLayoutMenuGroup,
@@ -353,7 +354,10 @@ export const useMainLayout = () => {
       : []),
     { icon: CircleUserRound, path: '/meu-perfil', label: 'Meu perfil' },
     ...(user?.role === 'admin' || user?.role === 'secretaria'
-      ? [{ icon: Settings, path: '/configuracoes', label: 'Configurações' }]
+      ? [
+          { icon: Bell, path: '/notificacoes', label: 'Central de Notificações' },
+          { icon: Settings, path: '/configuracoes', label: 'Configurações' },
+        ]
       : []),
     ...(user?.role === 'admin'
       ? [{ icon: BadgeCheck, path: '/assinatura', label: 'Minha Assinatura' }]

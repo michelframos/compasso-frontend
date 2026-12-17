@@ -2,7 +2,10 @@ import api from '@/shared/lib/axios'
 
 export type WhatsappStatus = 'connected' | 'disconnected' | 'pending' | 'unknown'
 
+export type WhatsappProvedor = 'evolution'
+
 export type WhatsappConfigResponse = {
+  provedor?: WhatsappProvedor
   instance_name: string | null
   status: WhatsappStatus
   qr_code: string | null

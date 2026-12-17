@@ -12,8 +12,17 @@ export interface PlanoAssinatura {
   preco: number
   preco_anual?: number | null
   limite_alunos: number | null
+  notificacoes?: NotificacaoDoPlano[]
+  cota_whatsapp_diaria?: number
   features: string[]
   destaque: boolean
+}
+
+export interface NotificacaoDoPlano {
+  chave: string
+  nome: string
+  categoria: string
+  categoria_rotulo: string
 }
 
 export interface CupomAssinaturaResumo {
@@ -209,6 +218,7 @@ export interface SimulacaoMudancaPlano {
   dias_credito: number
   vencimento_ajuste: string | null
   proxima_cobranca: string
+  notificacoes_fora_do_novo_plano?: string[]
 }
 
 export async function simularMudancaPlano(idPlano: number) {

@@ -42,6 +42,7 @@ export const EspetaculoIngressosPage: React.FC = () => {
   const [busca, setBusca] = useState('')
   const [vendaAlvo, setVendaAlvo] = useState<Ingresso | null>(null)
   const [comprador, setComprador] = useState('')
+  const [compradorTelefone, setCompradorTelefone] = useState('')
   const [cupom, setCupom] = useState('')
   const [vendendo, setVendendo] = useState(false)
   const [cortesiaId, setCortesiaId] = useState<number | null>(null)
@@ -146,6 +147,7 @@ export const EspetaculoIngressosPage: React.FC = () => {
   const abrirVenda = (ingresso: Ingresso) => {
     setVendaAlvo(ingresso)
     setComprador('')
+    setCompradorTelefone('')
     setCupom('')
   }
 
@@ -155,6 +157,7 @@ export const EspetaculoIngressosPage: React.FC = () => {
     try {
       const vendido = await venderIngresso(vendaAlvo.id, {
         comprador_nome: comprador.trim() || undefined,
+        comprador_telefone: compradorTelefone.trim() || undefined,
         cupom: cupom.trim() || undefined,
       })
       toast.success(`Ingresso ${vendaAlvo.numero} vendido. Aguardando pagamento.`, {
@@ -419,6 +422,20 @@ export const EspetaculoIngressosPage: React.FC = () => {
               value={comprador}
               onChange={(e) => setComprador(e.target.value)}
               placeholder="Opcional"
+              className="h-11 rounded-xl border-zinc-200 bg-zinc-50 focus-visible:bg-white focus-visible:ring-indigo-600"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="comprador-telefone" className="ml-1 font-medium text-zinc-700">
+              WhatsApp do comprador
+            </Label>
+            <Input
+              id="comprador-telefone"
+              value={compradorTelefone}
+              onChange={(e) => setCompradorTelefone(e.target.value)}
+              placeholder="Opcional — recebe o link do ingresso"
+              inputMode="tel"
+              maxLength={20}
               className="h-11 rounded-xl border-zinc-200 bg-zinc-50 focus-visible:bg-white focus-visible:ring-indigo-600"
             />
           </div>

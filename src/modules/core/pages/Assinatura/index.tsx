@@ -23,6 +23,7 @@ import {
 import { Input } from '@/shared/components/ui/input'
 import { Label } from '@/shared/components/ui/label'
 import { formatDate, useAssinaturaPage } from './hooks/useAssinaturaPage'
+import { NotificacoesDoPlano } from './components/NotificacoesDoPlano'
 import { logout } from '@/modules/core/api/auth'
 import { useAuthStore } from '@/shared/store/useAuthStore'
 import { cn } from '@/shared/lib/utils'
@@ -141,6 +142,7 @@ export const AssinaturaPage: React.FC = () => {
   const precoPlano = (plano: { preco: number; preco_anual?: number | null }, cycle: 'MONTHLY' | 'YEARLY') =>
     cycle === 'YEARLY' && plano.preco_anual != null ? Number(plano.preco_anual) : Number(plano.preco)
   const temPrecoAnual = planos.some((p) => p.preco_anual != null)
+  const cotaPlanoAtual = atual?.plano ? planos.find((p) => p.id === atual.plano?.id)?.cota_whatsapp_diaria : undefined
   const valorPeriodo = cobranca && assinaturaAtivaOnline ? cobranca.amount : atual?.plano?.preco
   const proximaCobranca = assinaturaAtivaOnline ? cobranca?.next_due_date : null
   const ajustePendente =
@@ -300,6 +302,14 @@ export const AssinaturaPage: React.FC = () => {
                 <dt className="text-xs font-bold uppercase text-zinc-400">Limite de alunos</dt>
                 <dd className="text-sm font-semibold text-zinc-900 mt-1">
                   {atual.plano.limite_alunos ?? 'Ilimitado'}
+                </dd>
+              </div>
+            )}
+            {cotaPlanoAtual !== undefined && (
+              <div>
+                <dt className="text-xs font-bold uppercase text-zinc-400">Mensagens de WhatsApp por dia</dt>
+                <dd className="text-sm font-semibold text-zinc-900 mt-1">
+                  {cotaPlanoAtual.toLocaleString('pt-BR')}
                 </dd>
               </div>
             )}
@@ -602,6 +612,8 @@ export const AssinaturaPage: React.FC = () => {
                     </li>
                   ))}
                 </ul>
+
+                <NotificacoesDoPlano notificacoes={plano.notificacoes ?? []} />
 
                 {podeTrocarPlano && !isPlanoAtual && (
                   <Button
@@ -911,6 +923,20 @@ export const AssinaturaPage: React.FC = () => {
                   </>
                 )}
               </div>
+
+              {(simulacao.notificacoes_fora_do_novo_plano?.length ?? 0) > 0 && (
+                <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-sm text-amber-900">
+                  <p className="font-semibold">Estas notificações vão parar de enviar:</p>
+                  <ul className="mt-1.5 list-disc pl-5 space-y-0.5">
+                    {simulacao.notificacoes_fora_do_novo_plano?.map((nome) => (
+                      <li key={nome}>{nome}</li>
+                    ))}
+                  </ul>
+                  <p className="mt-1.5 text-xs text-amber-800">
+                    Elas continuam salvas na Central de Notificações e voltam a enviar se o plano voltar a incluí-las.
+                  </p>
+                </div>
+              )}
 
               <DialogFooter className="gap-2 sm:gap-0">
                 <Button variant="outline" className="rounded-xl" onClick={fecharSimulacao}>

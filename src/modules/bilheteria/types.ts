@@ -25,6 +25,7 @@ export interface Ingresso {
   id_cupom?: number | null
   comprador_nome?: string | null
   comprador_documento?: string | null
+  comprador_telefone?: string | null
   utilizado_em?: string | null
   url_publica?: string | null
   espetaculo?: EspetaculoResumo
