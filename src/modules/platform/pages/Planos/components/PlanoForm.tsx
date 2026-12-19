@@ -5,8 +5,9 @@ import { Textarea } from '@/shared/components/ui/textarea'
 import { Switch } from '@/shared/components/ui/switch'
 import { Button } from '@/shared/components/ui/button'
 import { Loader2 } from 'lucide-react'
-import type { ModuloAppCatalogItem } from '../../../types'
+import type { ModuloAppCatalogItem, TipoNotificacaoPlataforma } from '../../../types'
 import type { PlanoFormValues } from '../hooks/usePlanoForm'
+import { NotificacoesPlanoSection } from './NotificacoesPlanoSection'
 
 interface PlanoFormProps {
   form: UseFormReturn<PlanoFormValues>
@@ -14,12 +15,14 @@ interface PlanoFormProps {
   onSubmit: () => void
   onCancel: () => void
   modulosCatalog: ModuloAppCatalogItem[]
+  tiposNotificacao: TipoNotificacaoPlataforma[]
 }
 
-export function PlanoForm({ form, isSubmitting, onSubmit, onCancel, modulosCatalog }: PlanoFormProps) {
+export function PlanoForm({ form, isSubmitting, onSubmit, onCancel, modulosCatalog, tiposNotificacao }: PlanoFormProps) {
   const { register, watch, setValue, formState: { errors } } = form
   const ativo = watch('ativo')
   const modulos = watch('modulos') ?? []
+  const notificacoes = watch('notificacoes') ?? []
 
   const toggleModulo = (key: string, checked: boolean) => {
     const next = checked
@@ -62,6 +65,19 @@ export function PlanoForm({ form, isSubmitting, onSubmit, onCancel, modulosCatal
           {errors.limite_alunos && <p className="text-xs text-rose-500">{errors.limite_alunos.message}</p>}
         </div>
 
+        <div className="space-y-2">
+          <Label htmlFor="cota_whatsapp_diaria">Mensagens de WhatsApp por dia</Label>
+          <Input
+            id="cota_whatsapp_diaria"
+            type="number"
+            min="0"
+            {...register('cota_whatsapp_diaria')}
+            placeholder="Opcional — vazio = padrão do sistema"
+          />
+          <p className="text-xs text-zinc-400">Limite diário de envios da Central de Notificações para cada escola do plano.</p>
+          {errors.cota_whatsapp_diaria && <p className="text-xs text-rose-500">{errors.cota_whatsapp_diaria.message}</p>}
+        </div>
+
         <div className="md:col-span-2 space-y-2">
           <Label htmlFor="descricao">Descrição</Label>
           <Textarea id="descricao" rows={3} {...register('descricao')} placeholder="Descrição comercial do plano" />
@@ -95,6 +111,14 @@ export function PlanoForm({ form, isSubmitting, onSubmit, onCancel, modulosCatal
             })}
           </div>
         </div>
+
+        <NotificacoesPlanoSection
+          tipos={tiposNotificacao}
+          selecionadas={notificacoes}
+          modulos={modulos}
+          modulosCatalog={modulosCatalog}
+          onChange={(next) => setValue('notificacoes', next, { shouldDirty: true })}
+        />
 
         <div className="flex items-center gap-3">
           <Switch

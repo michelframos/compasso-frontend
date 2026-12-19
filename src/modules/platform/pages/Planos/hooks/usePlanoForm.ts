@@ -3,9 +3,9 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { toast } from 'sonner'
-import { createPlano, getPlano, updatePlano } from '../../../api/planos'
+import { createPlano, getPlano, listTiposNotificacao, updatePlano } from '../../../api/planos'
 import { getPlatformConfig } from '../../../api/platform'
-import type { ModuloAppCatalogItem, PlanoAssinatura } from '../../../types'
+import type { ModuloAppCatalogItem, PlanoAssinatura, TipoNotificacaoPlataforma } from '../../../types'
 import { getErrorMessage } from '@/shared/lib/utils'
 
 const planoSchema = z.object({
@@ -19,6 +19,8 @@ const planoSchema = z.object({
     .transform((v) => (v === '' || v === null || v === undefined ? null : Number(v))),
   limite_alunos: z.union([z.coerce.number().int().min(1), z.literal(''), z.null()]).optional().transform((v) => (v === '' || v === null || v === undefined ? null : Number(v))),
   modulos: z.array(z.string()).default([]),
+  notificacoes: z.array(z.string()).default([]),
+  cota_whatsapp_diaria: z.union([z.coerce.number().int().min(0), z.literal(''), z.null()]).optional().transform((v) => (v === '' || v === null || v === undefined ? null : Number(v))),
   ativo: z.boolean().default(true),
 })
 
@@ -28,6 +30,7 @@ export const usePlanoForm = (planoId?: number, onSuccess?: () => void) => {
   const [isLoading, setIsLoading] = useState(!!planoId)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [modulosCatalog, setModulosCatalog] = useState<ModuloAppCatalogItem[]>([])
+  const [tiposNotificacao, setTiposNotificacao] = useState<TipoNotificacaoPlataforma[]>([])
 
   const form = useForm<PlanoFormValues>({
     resolver: zodResolver(planoSchema),
@@ -39,6 +42,8 @@ export const usePlanoForm = (planoId?: number, onSuccess?: () => void) => {
       preco_anual: null,
       limite_alunos: null,
       modulos: [],
+      notificacoes: [],
+      cota_whatsapp_diaria: null,
       ativo: true,
     },
   })
@@ -47,7 +52,15 @@ export const usePlanoForm = (planoId?: number, onSuccess?: () => void) => {
     getPlatformConfig()
       .then((config) => setModulosCatalog(config.modulos_app ?? []))
       .catch(() => setModulosCatalog([]))
-  }, [])
+    listTiposNotificacao()
+      .then((tipos) => {
+        setTiposNotificacao(tipos)
+        if (!planoId) {
+          form.setValue('notificacoes', tipos.filter((t) => t.nucleo).map((t) => t.chave))
+        }
+      })
+      .catch(() => setTiposNotificacao([]))
+  }, [planoId, form])
 
   useEffect(() => {
     if (!planoId) return
@@ -66,6 +79,8 @@ export const usePlanoForm = (planoId?: number, onSuccess?: () => void) => {
             : null,
           limite_alunos: plano.limite_alunos,
           modulos: plano.modulos ?? [],
+          notificacoes: plano.notificacoes ?? [],
+          cota_whatsapp_diaria: plano.cota_whatsapp_diaria ?? null,
           ativo: plano.ativo,
         })
       } catch (err: unknown) {
@@ -89,6 +104,8 @@ export const usePlanoForm = (planoId?: number, onSuccess?: () => void) => {
         preco_anual: values.preco_anual,
         limite_alunos: values.limite_alunos,
         modulos: values.modulos,
+        notificacoes: values.notificacoes,
+        cota_whatsapp_diaria: values.cota_whatsapp_diaria,
         ativo: values.ativo,
       }
 
@@ -108,7 +125,7 @@ export const usePlanoForm = (planoId?: number, onSuccess?: () => void) => {
     }
   })
 
-  return { form, isLoading, isSubmitting, onSubmit, modulosCatalog }
+  return { form, isLoading, isSubmitting, onSubmit, modulosCatalog, tiposNotificacao }
 }
 
 export type { PlanoAssinatura }

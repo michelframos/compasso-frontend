@@ -1,7 +1,15 @@
 import type { RouteObject } from 'react-router-dom'
+import { lazyRoute } from '@/shared/lib/lazyRoute'
+import { RoleProtectedRoute } from '@/shared/components/RoleProtectedRoute'
 
-/**
- * UI de WhatsApp/notificações fica na aba de Configurações (Core),
- * importada via export público deste módulo — sem rotas próprias.
- */
-export const notificacoesRoutes: RouteObject[] = []
+export const notificacoesRoutes: RouteObject[] = [
+  {
+    path: 'notificacoes',
+    element: (
+      <RoleProtectedRoute roles={['admin', 'secretaria']}>
+        {lazyRoute(() => import('./pages/CentralNotificacoes'), 'CentralNotificacoesPage')}
+      </RoleProtectedRoute>
+    ),
+    handle: { title: 'Central de Notificações' },
+  },
+]

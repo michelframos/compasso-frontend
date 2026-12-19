@@ -28,6 +28,7 @@ export async function venderIngresso(
   payload: {
     comprador_nome?: string
     comprador_documento?: string
+    comprador_telefone?: string
     cupom?: string
     data_vencimento?: string
   },

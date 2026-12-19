@@ -1,5 +1,5 @@
 import api from '@/shared/lib/axios'
-import type { PaginatedResponse, PlanoAssinatura, PlanoFormData } from '../types'
+import type { PaginatedResponse, PlanoAssinatura, PlanoFormData, TipoNotificacaoPlataforma } from '../types'
 
 export interface ListPlanosParams {
   page?: number
@@ -30,4 +30,9 @@ export async function updatePlano(id: number, payload: Partial<PlanoFormData>) {
 
 export async function deletePlano(id: number) {
   await api.delete(`/platform/planos/${id}`)
+}
+
+export async function listTiposNotificacao() {
+  const { data } = await api.get<TipoNotificacaoPlataforma[]>('/platform/notificacoes/tipos')
+  return data
 }

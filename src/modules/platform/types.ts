@@ -27,6 +27,8 @@ export interface PlanoAssinatura {
   preco_anual: string | number | null
   limite_alunos: number | null
   modulos: string[]
+  notificacoes?: string[]
+  cota_whatsapp_diaria?: number | null
   ativo: boolean
   instituicoes_count?: number
   created_at?: string
@@ -38,6 +40,15 @@ export interface ModuloAppCatalogItem {
   key: string
   label: string
   descricao: string
+}
+
+export interface TipoNotificacaoPlataforma {
+  chave: string
+  nome: string
+  descricao: string
+  categoria: string
+  modulo_requerido: string | null
+  nucleo: boolean
 }
 
 export type InstituicaoStatus = 'a' | 'i' | 's'
@@ -94,6 +105,8 @@ export interface PlanoFormData {
   preco_anual: number | null
   limite_alunos: number | null
   modulos: string[]
+  notificacoes: string[]
+  cota_whatsapp_diaria: number | null
   ativo: boolean
 }
 

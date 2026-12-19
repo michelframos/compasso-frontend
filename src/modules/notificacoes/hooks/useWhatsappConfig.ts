@@ -56,7 +56,7 @@ export const useWhatsappConfig = () => {
   const connect = async () => {
     try {
       setLoading(true)
-      const data = await connectWhatsapp('camerata')
+      const data = await connectWhatsapp()
       setStatus(data.status)
       setInstanceName(data.instance_name)
       setQrCode(data.qr_code || null)

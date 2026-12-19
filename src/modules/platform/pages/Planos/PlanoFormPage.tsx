@@ -10,7 +10,7 @@ export function PlanoFormPage() {
   const planoId = id && !isNaN(Number(id)) ? Number(id) : undefined
   const isEdit = !!planoId
 
-  const { form, isLoading, isSubmitting, onSubmit, modulosCatalog } = usePlanoForm(planoId, () => {
+  const { form, isLoading, isSubmitting, onSubmit, modulosCatalog, tiposNotificacao } = usePlanoForm(planoId, () => {
     navigate('/platform/planos')
   })
 
@@ -32,7 +32,7 @@ export function PlanoFormPage() {
           <h1 className="text-2xl font-bold text-zinc-900">
             {isEdit ? 'Editar' : 'Novo'} <span className="text-indigo-600">Plano</span>
           </h1>
-          <p className="text-zinc-500 text-sm">Defina nome, preço e limites do plano de assinatura.</p>
+          <p className="text-zinc-500 text-sm">Defina nome, preço, limites e notificações do plano de assinatura.</p>
         </div>
       </div>
 
@@ -43,6 +43,7 @@ export function PlanoFormPage() {
           onSubmit={onSubmit}
           onCancel={() => navigate('/platform/planos')}
           modulosCatalog={modulosCatalog}
+          tiposNotificacao={tiposNotificacao}
         />
       </div>
     </div>
