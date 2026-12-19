@@ -16,9 +16,34 @@ import { useWhatsappConfig } from '../hooks/useWhatsappConfig'
 export const ConexaoWhatsappEvolution: React.FC = () => {
   const { status, qrCode, loading, connect, reconnect, disconnect } = useWhatsappConfig()
   const [confirmarDesconexao, setConfirmarDesconexao] = useState(false)
+  const [desconectando, setDesconectando] = useState(false)
+
+  const desconectar = async () => {
+    setConfirmarDesconexao(false)
+    setDesconectando(true)
+    try {
+      await disconnect()
+    } finally {
+      setDesconectando(false)
+    }
+  }
 
   return (
     <div className="flex flex-col md:flex-row gap-6 items-start rounded-xl border border-zinc-200 p-6 bg-zinc-50/50">
+      {desconectando && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-white/80 backdrop-blur-sm"
+        >
+          <Loader2 className="w-10 h-10 text-rose-600 animate-spin" />
+          <div className="text-center">
+            <p className="text-base font-semibold text-zinc-800">Desconectando o WhatsApp...</p>
+            <p className="text-sm text-zinc-500">Aguarde, isso pode levar alguns segundos.</p>
+          </div>
+        </div>
+      )}
+
       <div className="flex-1 space-y-4">
         <div className="flex items-center gap-3">
           <span className="text-sm font-medium text-zinc-700">Status atual:</span>
@@ -62,7 +87,7 @@ export const ConexaoWhatsappEvolution: React.FC = () => {
           {(status === 'connected' || status === 'pending') && (
             <Dialog open={confirmarDesconexao} onOpenChange={setConfirmarDesconexao}>
               <DialogTrigger asChild>
-                <Button variant="destructive" className="h-9 hover:cursor-pointer">
+                <Button variant="destructive" disabled={desconectando} className="h-9 hover:cursor-pointer">
                   Desconectar
                 </Button>
               </DialogTrigger>
@@ -75,13 +100,7 @@ export const ConexaoWhatsappEvolution: React.FC = () => {
                 </DialogHeader>
                 <DialogFooter className="mt-4">
                   <Button variant="outline" onClick={() => setConfirmarDesconexao(false)}>Cancelar</Button>
-                  <Button
-                    variant="destructive"
-                    onClick={() => {
-                      disconnect()
-                      setConfirmarDesconexao(false)
-                    }}
-                  >
+                  <Button variant="destructive" onClick={desconectar}>
                     Sim, desconectar
                   </Button>
                 </DialogFooter>

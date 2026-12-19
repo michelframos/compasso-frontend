@@ -89,35 +89,38 @@ export const ProfessorForm: React.FC<ProfessorFormProps> = ({ onClose, onSuccess
                   {errors.email && <p className="text-[11px] text-rose-500 ml-1">{errors.email.message}</p>}
                 </div>
 
-                {!professor && (
-                  <>
-                    <div className="space-y-2">
-                      <Label htmlFor="password" className={`font-medium ml-1 ${errors.password ? 'text-rose-500' : 'text-zinc-700'}`}>
-                        Senha *
-                      </Label>
-                      <Input
-                        id="password"
-                        type="password"
-                        {...register('password')}
-                        placeholder="••••••••"
-                        className={`h-11 rounded-xl focus-visible:ring-indigo-600 ${errors.password ? 'border-rose-500 focus-visible:ring-rose-500' : 'border-zinc-200'}`}
-                      />
-                      {errors.password && <p className="text-[11px] text-rose-500 ml-1">{errors.password.message}</p>}
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="password_confirmation" className={`font-medium ml-1 ${errors.password_confirmation ? 'text-rose-500' : 'text-zinc-700'}`}>
-                        Confirmar Senha *
-                      </Label>
-                      <Input
-                        id="password_confirmation"
-                        type="password"
-                        {...register('password_confirmation')}
-                        placeholder="••••••••"
-                        className={`h-11 rounded-xl focus-visible:ring-indigo-600 ${errors.password_confirmation ? 'border-rose-500 focus-visible:ring-rose-500' : 'border-zinc-200'}`}
-                      />
-                      {errors.password_confirmation && <p className="text-[11px] text-rose-500 ml-1">{errors.password_confirmation.message}</p>}
-                    </div>
-                  </>
+                <div className="space-y-2">
+                  <Label htmlFor="password" className={`font-medium ml-1 ${errors.password ? 'text-rose-500' : 'text-zinc-700'}`}>
+                    {professor ? 'Nova Senha' : 'Senha *'}
+                  </Label>
+                  <Input
+                    id="password"
+                    type="password"
+                    autoComplete="new-password"
+                    {...register('password')}
+                    placeholder={professor ? 'Deixe em branco para manter' : '••••••••'}
+                    className={`h-11 rounded-xl focus-visible:ring-indigo-600 ${errors.password ? 'border-rose-500 focus-visible:ring-rose-500' : 'border-zinc-200'}`}
+                  />
+                  {errors.password && <p className="text-[11px] text-rose-500 ml-1">{errors.password.message}</p>}
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="password_confirmation" className={`font-medium ml-1 ${errors.password_confirmation ? 'text-rose-500' : 'text-zinc-700'}`}>
+                    {professor ? 'Confirmar Nova Senha' : 'Confirmar Senha *'}
+                  </Label>
+                  <Input
+                    id="password_confirmation"
+                    type="password"
+                    autoComplete="new-password"
+                    {...register('password_confirmation')}
+                    placeholder="••••••••"
+                    className={`h-11 rounded-xl focus-visible:ring-indigo-600 ${errors.password_confirmation ? 'border-rose-500 focus-visible:ring-rose-500' : 'border-zinc-200'}`}
+                  />
+                  {errors.password_confirmation && <p className="text-[11px] text-rose-500 ml-1">{errors.password_confirmation.message}</p>}
+                </div>
+                {professor && (
+                  <p className="md:col-span-2 -mt-1 ml-1 text-[11px] text-zinc-500">
+                    Ao definir uma nova senha, o professor será desconectado e deverá trocá-la no próximo acesso.
+                  </p>
                 )}
 
                 <div className="space-y-2">
@@ -154,7 +157,7 @@ export const ProfessorForm: React.FC<ProfessorFormProps> = ({ onClose, onSuccess
                       control={control}
                       render={({ field }) => (
                         <CurrencyInput
-                professor          id="comissao"
+                          id="comissao"
                           value={field.value}
                           onChange={field.onChange}
                           className="h-11 rounded-xl border-zinc-200 focus-visible:ring-indigo-600"

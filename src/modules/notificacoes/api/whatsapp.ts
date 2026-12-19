@@ -16,10 +16,8 @@ export async function getWhatsappConfig() {
   return data
 }
 
-export async function connectWhatsapp(instanceName = 'camerata') {
-  const { data } = await api.post<WhatsappConfigResponse>('/whatsapp/connect', {
-    instance_name: instanceName,
-  })
+export async function connectWhatsapp() {
+  const { data } = await api.post<WhatsappConfigResponse>('/whatsapp/connect')
   return data
 }
 
